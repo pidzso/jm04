@@ -1,0 +1,4 @@
+K_{3,5,5}: base K_{5,5}, A-role size 3; orbits=1507, sum of orbit sizes=33554432, 2^25=33554432 [8.9858889s]
+bases not refuted=647, sum|L|=70537, max|L|=1024, reps with an unrefuted pair=109, unrefuted sorted pairs=74437, tuples of size>=3 tested=6304
+oracle calls=221802329
+UNREFUTED sorted 3-tuples (candidates)=0 in 0 reps; orbit-weighted ordered count=0 [3m15.3223437s]

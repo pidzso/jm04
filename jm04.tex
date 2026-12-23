@@ -1,0 +1,907 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\K}{K_{5,5,5}}
+\newcommand{\cp}{\mathrm{c}}
+\newcommand{\Rone}{\textup{(R1)}}
+\newcommand{\Ronea}{\textup{(R1a)}}
+\newcommand{\Roneb}{\textup{(R1b)}}
+\newcommand{\Rtwo}{\textup{(R2)}}
+
+\tikzset{vx/.style={circle,fill=black,inner sep=1.4pt},
+         wx/.style={circle,draw=black,fill=white,inner sep=1.4pt},
+         sq/.style={rectangle,draw=black,fill=black!35,inner sep=1.8pt}}
+
+\newcommand{\stubs}{\draw[black!50] (-1,0)--(-1.7,0.6) (-1,0)--(-1.7,-0.6) (1,0)--(1.7,0.6) (1,0)--(1.7,-0.6) (0,1.2)--(0,1.9) (0,-1.2)--(0,-1.9);}
+
+\title{Biplanar complete tripartite graphs}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The thickness of a graph is the least number of planar graphs whose union is the graph; a graph of thickness at most $2$ is biplanar. We determine which complete tripartite graphs are biplanar: for $1\le l\le m\le n$, the graph $K_{l,m,n}$ is biplanar if and only if $l+m\le4$ or $(l,m,n)$ is componentwise at most one of $(1,4,12)$, $(2,3,12)$, $(1,5,8)$, $(2,4,8)$, $(3,3,8)$, $(2,6,6)$, $(4,4,6)$. One step is a computer-assisted proof that $K_{3,5,5}$ is not biplanar, by an exhaustive search reduced by symmetry in which every rejection can be certified by a subdivision of $K_5$ or $K_{3,3}$. We also prove by hand that $K_{5,5,5}$ is not biplanar, using a count of the vertices whose neighbourhood in a sheet does not induce a Hamiltonian graph. Hence $K_{3,5,5}$, $K_{3,5,6}$, $K_{4,5,5}$ and $K_{5,5,5}$ have thickness $3$, a conjecture of Yang on the thickness of $K_{n,n,n}$ fails at $n=5$, and a question of Hu and Chen, whether $K_{l,m,n}$ and $K_{l+m,n}$ always have the same thickness, has a negative answer. Finally, we show that the thickness of $K_{2,n,n}$ is $\lceil (n+2)/4\rceil$ for $1\le n\le14$, which corrects a published formula for $n=2,6,10,14$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} thickness, biplanar graph, complete tripartite graph, planar decomposition, computer-assisted proof, locally Hamiltonian graph.
+
+\noindent\textbf{MSC 2020:} 05C10 (primary); 05C45, 68V05, 68V15 (secondary).
+
+\section{Introduction}
+
+All graphs in this paper are finite and simple. The \emph{thickness} $\theta(G)$ of a graph $G$ is the least number of planar graphs whose union is $G$; a graph of thickness at most $2$ is \emph{biplanar}. The thickness of the complete graph $K_n$ was determined by Beineke and Harary \cite{BH} for $n\not\equiv 4 \pmod 6$, and in the remaining case by Alekseev and Gonchakov \cite{AG} and by Vasak \cite{Va}. The smallest complete graph that is not biplanar is $K_9$, by Battle, Harary and Kodama \cite{BHK} and by Tutte \cite{Tu}; Biniaz \cite{Bi} gave a short proof. For complete bipartite graphs, Beineke, Harary and Moon \cite{BHM} proved that for $m\le n$
+\begin{equation}\label{eq:bhm}
+\theta(K_{m,n})=\left\lceil \frac{mn}{2(m+n-2)}\right\rceil,
+\end{equation}
+except possibly when $m$ and $n$ are both odd and $n=\lfloor 2k(m-2)/(m-2k)\rfloor$ for some integer $k$; we use this formula in the form in which Hu and Chen state it \cite[Theorem~1.1]{HC}.
+
+For complete tripartite graphs less is known. Poranen \cite{Po} proved $\theta(K_{n,n,n})\le\lceil n/2\rceil$ (as quoted in \cite{Ya17,HC}). Yang \cite[Theorem~1.1]{Ya17} proved
+\[
+\theta(K_{n,n,n})\le \left\lceil \frac{n+1}{3}\right\rceil+1\qquad(n\ge3),
+\]
+showed that $\theta(K_{n,n,n})=\lceil (n+1)/3\rceil$ for $n\equiv 3\pmod 6$ \cite[Theorem~1.2]{Ya17}, and noted $\theta(K_{4,4,4})=2$ (from Poranen's bound) and $\theta(K_{6,6,6})=\theta(K_{7,7,7})=3$. She conjectured \cite[p.~142]{Ya17} that $\theta(K_{n,n,n})=\lceil (n+1)/3\rceil$ for all $n\ge3$. The first value of $n$ not covered by these results is $n=5$: there $\theta(K_{5,5,5})\ge 2$, since $K_{5,5,5}$ has $75>3\cdot15-6$ edges, and $\theta(K_{5,5,5})\le 3$ by a decomposition of Yang into three planar graphs \cite[Theorem~2.3 and Figure~1]{Ya17}; the conjecture predicts $2$. For $K_{l,m,n}$ with $l\le m\le n$, according to Hu and Chen \cite[p.~1002]{HC} and to Guo and Yang \cite[p.~355]{GY}, Yang \cite{Ya14} determined the thickness when $l+m\le 5$ and when $n$ is large compared with $l+m$. Guo and Yang \cite[Theorem~2.4]{GY} proved $\theta(K_{1,n,n})=\lceil (n+2)/4\rceil$ and stated a formula for $\theta(K_{2,n,n})$ \cite[Theorem~3.2]{GY}, which we discuss in Section~\ref{sec:k2nn}. Hu and Chen \cite{HC} determined the thickness for further ranges, among them $K_{1,g,n}$ \cite[Theorem~1.5]{HC} and $K_{l,m,n}$ with $l+m$ odd and $(l+m-3)(l+m-2)/3<n\le(l+m-2)(l+m-1)$ \cite[Theorem~4.5]{HC}. They observed that, for $l+m$ odd and $n>(l+m-3)(l+m-2)/3$, these results and a result of Yang \cite{Ya14} give $\theta(K_{l,m,n})=\theta(K_{l+m,n})$, where $K_{l+m,n}$ is the spanning subgraph obtained by deleting the edges between the two smaller parts, and asked \cite[Problem~1.7]{HC}, writing $t$ for the thickness: ``Is it true that $t(K_{l,m,n})=t(K_{l+m,n})$ for all $1\le l\le m\le n$?''
+
+\subsection*{Results}
+
+We always order the parts so that $l\le m\le n$, and write $(l,m,n)\le(l',m',n')$, and say that $(l,m,n)$ is \emph{below} $(l',m',n')$ and that $(l',m',n')$ is \emph{above} $(l,m,n)$, if $l\le l'$, $m\le m'$ and $n\le n'$; then $K_{l,m,n}$ is a subgraph of $K_{l',m',n'}$. Since a subgraph of a biplanar graph is biplanar, the triples $(l,m,n)$ for which $K_{l,m,n}$ is biplanar form a set that is closed downwards. Our main result describes this set.
+
+\begin{theorem}\label{thm:class}
+Let $1\le l\le m\le n$. The complete tripartite graph $K_{l,m,n}$ is biplanar if and only if $l+m\le4$ or $(l,m,n)$ is below one of the seven triples
+\[
+(1,4,12),\ (2,3,12),\ (1,5,8),\ (2,4,8),\ (3,3,8),\ (2,6,6),\ (4,4,6).
+\]
+Equivalently, $K_{l,m,n}$ is not biplanar if and only if $(l+m-4)(n-4)>8$, or $l\ge3$ and $m\ge5$; and equivalently, if and only if $(l,m,n)$ is above one of the nine triples
+\[
+(1,4,13),\ (2,3,13),\ (1,5,9),\ (2,4,9),\ (3,3,9),\ (1,6,7),\ (2,5,7),\ (3,4,7),\ (3,5,5).
+\]
+\end{theorem}
+
+The condition $(l+m-4)(n-4)>8$ comes from Euler's formula applied to the bipartite subgraph $K_{l+m,n}$, and the graphs $K_{l,m,n}$ with $l+m\le4$ or with $(l,m,n)$ below one of the seven triples are biplanar by explicit decompositions. Exactly four triples are decided by neither argument: $(3,5,5)$, $(3,5,6)$, $(4,5,5)$ and $(5,5,5)$. For them we need the following result, whose proof uses a computer.
+
+\begin{theorem}\label{thm:k355}
+The complete tripartite graph $K_{3,5,5}$ is not the union of two planar graphs. Consequently
+\[
+\theta(K_{3,5,5})=\theta(K_{3,5,6})=\theta(K_{4,5,5})=\theta(K_{5,5,5})=3.
+\]
+\end{theorem}
+
+For the largest of these graphs we also give a proof that uses no computer.
+
+\begin{theorem}\label{thm:main}
+The complete tripartite graph $K_{5,5,5}$ is not the union of two planar graphs.
+\end{theorem}
+
+Theorem~\ref{thm:main} also follows from Theorem~\ref{thm:k355}, since $K_{3,5,5}$ is a subgraph of $K_{5,5,5}$. We prove it separately, in Sections~\ref{sec:prelim} to~\ref{sec:38}, so that Corollary~\ref{cor:main}(i) does not depend on a computation; the method of this proof, described below, is also independent of the search behind Theorem~\ref{thm:k355}.
+
+\begin{corollary}\label{cor:main}
+\begin{enumerate}
+\item[(i)] $\theta(K_{5,5,5})=3$. Hence the conjecture $\theta(K_{n,n,n})=\lceil (n+1)/3\rceil$ fails at $n=5$, and the upper bound $\lceil (n+1)/3\rceil+1$ is attained at $n=5$.
+\item[(ii)] $\theta(K_{3,5,5})=3>2=\theta(K_{8,5})$, so the answer to Problem~1.7 of \cite{HC} is negative. Among the graphs $K_{l,m,n}$ with $\theta(K_{l+m,n})\le2$, the equality $\theta(K_{l,m,n})=\theta(K_{l+m,n})$ fails exactly for $K_{3,5,5}$, $K_{3,5,6}$, $K_{4,5,5}$ and $K_{5,5,5}$, and $K_{3,5,5}$ is the only complete tripartite graph with at most $13$ vertices for which it fails.
+\end{enumerate}
+\end{corollary}
+
+The last result concerns the graphs $K_{2,n,n}$.
+
+\begin{theorem}\label{thm:k2nn}
+\begin{enumerate}
+\item[(a)] For $n\ge2$, the graph $K_{2,n,n}$ has no subgraph isomorphic to $K_{n+1,n+1}$.
+\item[(b)] $\theta(K_{2,n,n})=\lceil (n+2)/4\rceil$ for $1\le n\le 14$.
+\item[(c)] $p+1\le\theta(K_{2,4p+2,4p+2})\le p+2$ for every $p\ge0$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:k2nn}(b) contradicts \cite[Theorem~3.2]{GY} for $n=2$, $6$, $10$ and $14$; we discuss this at the end of Section~\ref{sec:k2nn}.
+
+\subsection*{The method}
+
+The proof of Theorem~\ref{thm:k355} is an exhaustive search. Every partition of the $55$ edges of $K_{3,5,5}$ into two classes is described by the edges of one class between the two parts of size $5$ and by the neighbours of the three remaining vertices in that class; the symmetries of the problem reduce the first datum to $1507$ cases, and partial sheets that are already non-planar prune the rest. Section~\ref{sec:k355} describes the search and how it was checked.
+
+For Theorem~\ref{thm:main}, let $K_{5,5,5}=S\cup U$ with $S$ and $U$ planar, edge-disjoint and spanning, and $|E(S)|\ge|E(U)|$. Then $S$ has $39$ or $38$ edges, so $S$ is a triangulation or a triangulation minus one edge, and $U$ is the complement of $S$ in $K_{5,5,5}$. Call a vertex $v$ \emph{good} in $U$ if the neighbourhood of $v$ in $U$ induces a graph with a Hamiltonian cycle, and \emph{bad} otherwise. In a connected plane graph with $n\ge4$ vertices and $3n-6-s$ edges at most $4s$ vertices are bad (Lemma~\ref{lem:link}); for $U$ this allows at most $12$ bad vertices if $|E(U)|=36$ and at most $8$ if $|E(U)|=37$. On the other hand, the neighbourhood of $v$ in $U$ is the set of vertices of the other two parts that are not neighbours of $v$ in $S$, and it induces in $U$ a bipartite graph whose non-edges are edges of $S$. Since $S$ is nearly a triangulation whose faces have one vertex in each part, these bipartite graphs are small and constrained, and most of them have no Hamiltonian cycle. When $|E(S)|=39$ and $U$ has no isolated vertex we show that $U$ has at least $13$ bad vertices (the other sub-cases are direct), and when $|E(S)|=38$ (after a reduction to two kinds of sheets) at least $10$.
+
+A graph in which every vertex is good is locally Hamiltonian. Skupie\'n \cite{Sk} stated that every connected locally Hamiltonian simple graph on $n\ge4$ vertices has at least $3n-6$ edges, with equality if and only if it triangulates the sphere; Davies and Thomassen \cite{DT} completed his proof and extended the result to graphs with multiple edges. Lemma~\ref{lem:link} is an elementary quantitative companion to this result for plane graphs.
+
+Section~\ref{sec:basics} recalls decompositions into planar graphs. Section~\ref{sec:class} proves Theorem~\ref{thm:class} and Corollary~\ref{cor:main} from Theorems~\ref{thm:k355} and~\ref{thm:main}, Section~\ref{sec:k355} proves Theorem~\ref{thm:k355}, and Section~\ref{sec:k2nn} proves Theorem~\ref{thm:k2nn}. Sections~\ref{sec:prelim} to~\ref{sec:38} prove Theorem~\ref{thm:main}: Section~\ref{sec:prelim} collects the definitions and the facts on plane graphs, Section~\ref{sec:39} treats the case $|E(S)|=39$ and Section~\ref{sec:38} the case $|E(S)|=38$. Section~\ref{sec:comp} describes computer enumerations of the planar subgraphs of $K_{5,5,5}$ with $38$ and $39$ edges and a formalization of their certificates in Lean~4, which confirm Theorem~\ref{thm:main} and are not used in its proof. Section~\ref{sec:open} discusses open questions. Appendix~\ref{app:dec} lists the decompositions for the seven triples of Theorem~\ref{thm:class}, and Appendix~\ref{app:k2nn} those of $K_{2,10,10}$ and $K_{2,14,14}$.
+
+\section{Preliminaries}\label{sec:basics}
+
+Let $G$ be a graph and $k\ge1$. A \emph{decomposition} of $G$ into $k$ planar graphs is a family of $k$ planar spanning subgraphs of $G$, its \emph{sheets}, whose edge sets partition $E(G)$. If $G$ is the union of planar graphs $G_1,\dots,G_k$, then removing from each $G_i$ the edges of $G_1,\dots,G_{i-1}$, and adding to it the vertices of $G$ it misses as isolated vertices, gives a decomposition of $G$ into $k$ planar graphs, since a subgraph of a planar graph is planar. Hence $\theta(G)$ is the least $k$ for which $G$ has a decomposition into $k$ planar graphs.
+
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:class} and Corollary~\ref{cor:main}}{Proof of Theorem 1.1 and Corollary 1.4}}\label{sec:class}
+
+In this section we prove Theorem~\ref{thm:class} and Corollary~\ref{cor:main}, using Theorem~\ref{thm:k355}, which is proved in Section~\ref{sec:k355}, and Theorem~\ref{thm:main}, which is proved in Sections~\ref{sec:prelim} to~\ref{sec:38}. Neither of these proofs uses the results of this section.
+
+\begin{lemma}\label{lem:obs}
+If $1\le l\le m\le n$ and $(l+m-4)(n-4)>8$, then $K_{l+m,n}$ is not biplanar, and hence $K_{l,m,n}$ is not biplanar.
+\end{lemma}
+
+\begin{proof}
+Merging the two smaller parts shows that $K_{l+m,n}$ is a subgraph of $K_{l,m,n}$. A planar bipartite graph with $N\ge3$ vertices has at most $2N-4$ edges, since its faces have length at least $4$. If $K_{l+m,n}$ were biplanar, then $(l+m)n\le 2\bigl(2(l+m+n)-4\bigr)$, which is equivalent to $(l+m-4)(n-4)\le8$.
+\end{proof}
+
+\begin{lemma}\label{lem:small}
+If $l+m\le4$, then $K_{l,m,n}$ is biplanar.
+\end{lemma}
+
+\begin{proof}
+As subgraphs of biplanar graphs are biplanar, it suffices to treat $K_{2,2,n}$ and $K_{1,3,n}$. Let the parts be $A$, $B$, $C$ with $|C|=n$. For $K_{2,2,n}$, the first sheet consists of all edges at $A$, which form $K_{2,n+2}$, and the second sheet of the edges between $B$ and $C$, which form $K_{2,n}$; both are planar. For $K_{1,3,n}$ with $A=\{a\}$ and $B=\{b_1,b_2,b_3\}$, the first sheet consists of all edges at $a$ and all edges between $b_1$ and $C$; it is $K_{1,1,n}$ on $\{a,b_1\}\cup C$ with two pendant vertices $b_2,b_3$ attached to $a$, and is planar. The second sheet consists of the edges between $\{b_2,b_3\}$ and $C$, a $K_{2,n}$.
+\end{proof}
+
+\begin{lemma}\label{lem:nine}
+Let $1\le l\le m\le n$. Then $(l+m-4)(n-4)>8$, or $l\ge3$ and $m\ge5$, if and only if $(l,m,n)$ is above one of the nine triples of Theorem~\ref{thm:class}.
+\end{lemma}
+
+\begin{proof}
+Each of the nine triples satisfies the condition: $(3,5,5)$ satisfies the second alternative, and for the other eight $(l+m-4)(n-4)$ is $9$, $10$ or $9$ according as $l+m$ is $5$, $6$ or $7$. The condition is preserved when one passes to a triple above: the second alternative clearly is, and if $(l+m-4)(n-4)>8$, then $l+m\ge5$ and $n\ge5$, because for $l+m\le4$ the product is at most $(-2)(-3)=6$; so both factors are positive, and they do not decrease. Conversely, let $(l,m,n)$ satisfy the condition. If $l\ge3$ and $m\ge5$, then $n\ge5$ and $(l,m,n)$ is above $(3,5,5)$. Otherwise $(l+m-4)(n-4)>8$, $n\ge5$, and $l\le2$ or $m\le4$. For $l=1$: if $m=4$, then $n\ge13$; if $m=5$, then $n\ge9$; if $m\ge6$, then $n\ge m\ge6$, and $n=6$ would give $(m,n)=(6,6)$ with product $6$, so $n\ge7$; so $(l,m,n)$ is above $(1,4,13)$, $(1,5,9)$ or $(1,6,7)$. For $l=2$: if $m=3$, then $n\ge13$; if $m=4$, then $n\ge9$; if $m\ge5$, then $n\ge5$, and $n=5$ would give product $3$ and $n=6$ product at most $8$, so $n\ge7$; so $(l,m,n)$ is above $(2,3,13)$, $(2,4,9)$ or $(2,5,7)$. For $l\ge3$ and $m\le4$: if $(l,m)=(3,3)$, then $n\ge9$; if $(l,m)$ is $(3,4)$ or $(4,4)$, then $n\ge7$; so $(l,m,n)$ is above $(3,3,9)$ or $(3,4,7)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:class}]
+Let (P) be the condition that $l+m\le4$ or $(l,m,n)$ is below one of the seven triples, and (N) the condition that $(l+m-4)(n-4)>8$, or $l\ge3$ and $m\ge5$. If (P) holds, then $K_{l,m,n}$ is biplanar: for $l+m\le4$ by Lemma~\ref{lem:small}, and otherwise because Appendix~\ref{app:dec} gives, for each of the seven triples, a planar spanning subgraph $G_1$ of $K_{l,m,n}$ whose complement $G_2$ in $K_{l,m,n}$ is planar as well, and subgraphs of biplanar graphs are biplanar. If (N) holds, then $K_{l,m,n}$ is not biplanar: for $(l+m-4)(n-4)>8$ by Lemma~\ref{lem:obs}, and for $l\ge3$ and $m\ge5$ by Theorem~\ref{thm:k355}, as then $n\ge5$ and $K_{3,5,5}$ is a subgraph of $K_{l,m,n}$. In particular (P) and (N) do not hold together.
+
+Every triple satisfies (P) or (N). If $l+m\ge5$ and $n\ge13$, then $(l+m-4)(n-4)\ge9$. A direct check of the finitely many triples with $l+m\ge5$ and $n\le12$ shows that exactly $48$ of them satisfy $(l+m-4)(n-4)\le8$, that $44$ of these are below one of the seven triples, and that the remaining four are $(3,5,5)$, $(3,5,6)$, $(4,5,5)$ and $(5,5,5)$, which satisfy $l\ge3$ and $m\ge5$. So Theorem~\ref{thm:k355} is needed only for these four triples; as Theorem~\ref{thm:main} settles $(5,5,5)$ without a computer, only the non-biplanarity of $K_{3,5,5}$, $K_{3,5,6}$ and $K_{4,5,5}$ depends on a computation. Hence $K_{l,m,n}$ is biplanar if and only if (P) holds, if and only if (N) fails. The third form is Lemma~\ref{lem:nine}.
+\end{proof}
+
+The check in the proof can be done by hand. The triples with $l+m\ge5$ and $(l+m-4)(n-4)\le8$ are: for $n\le5$ all triples with $l+m\ge5$; for $n=6$ those with $l+m\le8$; for $n=7,8$ those with $l+m\le6$; and for $9\le n\le12$ those with $l+m=5$. One compares them with the seven triples; for instance every triple with $n\le4$ is below $(4,4,6)$, and among the triples with $n=5$ only $(3,5,5)$, $(4,5,5)$ and $(5,5,5)$ are below none of them. The supplementary material contains a script that carries out the comparison. Each of the seven triples is maximal among the biplanar triples: increasing any one of its entries by $1$ gives, after reordering, a triple with $(l+m-4)(n-4)>8$. Each of the nine triples is minimal among the non-biplanar triples: decreasing any entry larger than $1$ by $1$ gives, after reordering, a triple with $l+m\le4$ or below one of the seven.
+
+Some of the biplanar cases were known. Theorem~4.5 of \cite{HC} gives $\theta(K_{l,m,n})=2$ for $l+m=5$ and $2<n\le12$, which includes the triples $(1,4,12)$ and $(2,3,12)$; Theorem~1.5 of \cite{HC} gives $\theta(K_{1,5,n})=2$ for $2<n\le8$, which includes $(1,5,8)$. Guo and Yang \cite[Theorem~2.4]{GY} proved $\theta(K_{1,n,n})=\lceil(n+2)/4\rceil$, so that $K_{1,n,n}$ is biplanar exactly for $n\le6$, and gave a decomposition of $K_{2,5,5}$ into two planar graphs \cite[Figure~11]{GY}. Yang showed that $K_{3,3,3}$ is biplanar \cite[Theorem~1.2]{Ya17} and noted that Poranen's bound gives $\theta(K_{4,4,4})=2$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:main}]
+(i) By Theorem~\ref{thm:main}, $\theta(K_{5,5,5})\ge3$. Yang \cite[Theorem~2.3]{Ya17} gives, for $n=3p+2$, a decomposition of $K_{n,n,n}$ into $p+2$ planar graphs; for $p=1$ this is a decomposition of $K_{5,5,5}$ into three planar graphs, with $39$, $20$ and $16$ edges. So $\theta(K_{5,5,5})=3$, while $\lceil(5+1)/3\rceil=2$ and $\lceil(5+1)/3\rceil+1=3$.
+
+(ii) Since $K_{l+m,n}$ is a subgraph of $K_{l,m,n}$, always $\theta(K_{l+m,n})\le\theta(K_{l,m,n})$. Let $\theta(K_{l+m,n})\le2$. If $K_{l,m,n}$ is biplanar, the equality holds: if $K_{l+m,n}$ is planar, then $l+m\le2$ or $n\le2$, because otherwise it contains $K_{3,3}$, and then $K_{l,m,n}$ is a subgraph of $K_{1,1,n}$ or of the octahedron $K_{2,2,2}$, both planar; if $K_{l+m,n}$ is not planar, both thicknesses are $2$. If $K_{l,m,n}$ is not biplanar, then by Theorem~\ref{thm:class} we have $(l+m-4)(n-4)>8$, or $l\ge3$ and $m\ge5$; the first is excluded by Lemma~\ref{lem:obs}, as $K_{l+m,n}$ is biplanar, so $(l+m-4)(n-4)\le8$, $l\ge3$ and $m\ge5$. Then $l+m\ge8$ and $n\ge5$; $l+m=8$ forces $(l,m)=(3,5)$ and $n\le6$; $l+m=9$ forces $(l,m)=(4,5)$ and $n=5$, since $(3,6)$ has $n\ge6$ and $5\cdot2>8$; $l+m=10$ forces $(l,m,n)=(5,5,5)$, since $m\ge6$ gives $n\ge6$ and $6\cdot2>8$; and $l+m\ge11$ gives $n\ge m\ge6$ and $(l+m-4)(n-4)\ge14$. So $(l,m,n)$ is one of $(3,5,5)$, $(3,5,6)$, $(4,5,5)$ and $(5,5,5)$. For these four, $\theta(K_{l,m,n})=3$ by Theorem~\ref{thm:k355}, while $K_{l+m,n}$ is $K_{8,5}$, $K_{8,6}$, $K_{9,5}$ or $K_{10,5}$; these graphs contain $K_{3,3}$, so they are not planar, and they are subgraphs of the biplanar graphs $K_{1,5,8}$, $K_{2,4,8}$, $K_{1,4,12}$ and $K_{1,4,12}$, respectively, so their thickness is $2$. This proves the statement on the graphs with $\theta(K_{l+m,n})\le2$, including $\theta(K_{3,5,5})=3>2=\theta(K_{8,5})$. Finally, if the equality fails, then $K_{l,m,n}$ is not biplanar, so $(l,m,n)$ is above one of the nine triples of Theorem~\ref{thm:class}; these have $18$, $18$, $15$, $15$, $15$, $14$, $14$, $14$ and $13$ vertices, so a graph with at most $13$ vertices for which the equality fails is $K_{3,5,5}$.
+\end{proof}
+
+By the formula of \cite[Theorem~3.2]{GY}, the graph $K_{2,6,6}$ would have thickness $3$, while $\theta(K_{8,6})=2$, and so it would be a counterexample to the equality as well; by Theorem~\ref{thm:k2nn}(b) its thickness is $2$, and it is not.
+
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:k355}}{Proof of Theorem 1.2}}\label{sec:k355}
+
+In this section $J=K_{3,5,5}$, with parts $A=\{a_1,a_2,a_3\}$, $B$ and $C$, where $|B|=|C|=5$. The graph $J$ has $13$ vertices and $15+15+25=55$ edges. We write $E(B,C)$ for the set of the $25$ edges between $B$ and $C$, and for $Z\subseteq E(B,C)$ we write $\overline Z=E(B,C)\setminus Z$; for $S\subseteq B\cup C$ we write $\overline S=(B\cup C)\setminus S$.
+
+\subsection{The model}
+
+The graph $J$ is the union of two planar graphs if and only if there is a map $\chi\colon E(J)\to\{1,2\}$ such that the spanning subgraphs of $J$ with edge sets $\chi^{-1}(1)$ and $\chi^{-1}(2)$, the two \emph{sheets} of $\chi$, are both planar: if $J=G_1\cup G_2$ with $G_1,G_2$ planar, let $\chi=1$ on $E(G_1)$ and $\chi=2$ on the other edges, which form a subgraph of $G_2$.
+
+The edge set of $J$ is the disjoint union of $E(B,C)$ and the three stars of $a_1$, $a_2$, $a_3$. Hence $\chi$ is determined by the tuple $(Z,S_1,S_2,S_3)$, where
+\[
+Z=\chi^{-1}(1)\cap E(B,C),\qquad S_k=\{v\in B\cup C:\chi(a_kv)=1\}\quad(k=1,2,3),
+\]
+and every tuple of a subset $Z$ of $E(B,C)$ and three subsets $S_1,S_2,S_3$ of $B\cup C$ arises from exactly one $\chi$. The first sheet consists of $Z$ and the edges $a_kv$ with $v\in S_k$; the second consists of $\overline Z$ and the edges $a_kv$ with $v\in\overline{S_k}$. We call the tuple \emph{valid} if both sheets are planar. Theorem~\ref{thm:k355} states that no valid tuple exists among the $2^{25}\cdot 2^{30}=2^{55}$ tuples.
+
+\subsection{Symmetry}
+
+We identify a set $Z\subseteq E(B,C)$ with its $5\times5$ matrix over $\{0,1\}$, with rows indexed by $B$ and columns by $C$, and fix a bijection between $B$ and $C$. Consider the following operations on tuples:
+\begin{enumerate}
+\item[(i)] a permutation of $B$ and a permutation of $C$, applied to $Z$ and to each $S_k$;
+\item[(ii)] the exchange of $B$ and $C$ along the fixed bijection;
+\item[(iii)] the \emph{sheet exchange} $(Z,S_1,S_2,S_3)\mapsto(\overline Z,\overline{S_1},\overline{S_2},\overline{S_3})$;
+\item[(iv)] a permutation of $S_1,S_2,S_3$.
+\end{enumerate}
+Each of them maps valid tuples to valid tuples. The operations (i), (ii) and (iv) come from automorphisms of $J$ (for (ii) because $|B|=|C|$ and $A$ is joined to every vertex of $B\cup C$, for (iv) because the permutations of $A$ are automorphisms), and an automorphism maps the two sheets of a tuple onto isomorphic copies of them; the sheet exchange (iii) exchanges the two sheets.
+
+Let $\Gamma$ be the group generated by (i), (ii) and (iii). Its action on the coordinate $Z$ is the action on $5\times5$ matrices generated by permutations of the rows, permutations of the columns, transposition and complementation, and $\Gamma$ has order $120\cdot120\cdot2\cdot2=57600$. The coordinate $Z$ of the image of a tuple under $g\in\Gamma$ depends only on $g$ and on $Z$. Hence, if some valid tuple $(Z',S_1',S_2',S_3')$ exists and $Z$ is a fixed element of the $\Gamma$-orbit of $Z'$, then some $g\in\Gamma$ maps $Z'$ to $Z$, and the image of the tuple under $g$ is a valid tuple with first coordinate $Z$ (its sets $S_k$ are the images of the sets $S_k'$ under the permutation of $B\cup C$ given by $g$, complemented if $g$ includes the sheet exchange). The operations (iv) fix $Z$ and commute with $\Gamma$, so we may moreover assume that $S_1\le S_2\le S_3$ in a fixed total order of the subsets of $B\cup C$. It therefore suffices to show that for every $Z$ in a set of representatives of the $\Gamma$-orbits on the $2^{25}$ matrices there is no valid tuple $(Z,S_1,S_2,S_3)$ with $S_1\le S_2\le S_3$.
+
+The group $\Gamma$ has $1507$ orbits on the $5\times5$ matrices over $\{0,1\}$. Each of the programs described below lists one representative of each orbit together with the size of the orbit, and these sizes sum to $2^{25}$; since the listed representatives lie in distinct orbits, every orbit is represented. The number $1507$ also follows from Burnside's lemma, by counting the matrices fixed by each element of $\Gamma$ from its cycle type.
+
+\subsection{Pruning}
+
+A subgraph of a planar graph is planar. Hence a tuple can be discarded as soon as some subgraph of one of its sheets is non-planar, and the search applies four such tests, each to a subgraph of a sheet that depends only on part of the tuple. For a graph $G$ on $B\cup C$ and sets $T_1,\dots,T_r\subseteq B\cup C$, let $G+T_1+\dots+T_r$ be the graph obtained from $G$ by adding $r$ new vertices, the $i$th one adjacent to the vertices of $T_i$.
+\begin{enumerate}
+\item[(T1)] The graphs $Z$ and $\overline Z$ on $B\cup C$ are planar. They are the subgraphs of the two sheets induced on $B\cup C$.
+\item[(T2)] For each $k$, the set $S_k$ lies in the set $L(Z)$ of all $S\subseteq B\cup C$ for which $Z+S$ and $\overline Z+\overline S$ are planar. These are the subgraphs of the sheets induced on $B\cup C\cup\{a_k\}$.
+\item[(T3)] For $j<k$, the graphs $Z+S_j+S_k$ and $\overline Z+\overline{S_j}+\overline{S_k}$ are planar (the case $S_j=S_k$ included). These are the subgraphs induced on $B\cup C\cup\{a_j,a_k\}$.
+\item[(T4)] The two sheets $Z+S_1+S_2+S_3$ and $\overline Z+\overline{S_1}+\overline{S_2}+\overline{S_3}$ are planar.
+\end{enumerate}
+A tuple is valid if and only if it passes (T4), and every valid tuple passes (T1) to (T3). The search computes, for each representative $Z$ that passes (T1), the set $L(Z)$, then the pairs $S\le T$ of elements of $L(Z)$ that pass (T3), and finally tests (T4) for every triple $S_1\le S_2\le S_3$ of elements of $L(Z)$ whose three pairs pass (T3).
+
+\subsection{Outcome}
+
+Of the $1507$ representatives, $647$ pass (T1). Over these, the sets $L(Z)$ have $70537$ elements in total, and at most $1024=2^{10}$ for a single $Z$. Only $109$ representatives have a pair that passes (T3), and there are $74437$ such pairs in total. For $6304$ triples all three pairs pass (T3), and none of them passes (T4). Hence no tuple is valid, and $J$ is not the union of two planar graphs. Equivalently, the number of ordered decompositions of $J$ into two planar spanning subgraphs, which equals the sum over the representatives $Z$ of the size of the orbit of $Z$ times the number of valid tuples with first coordinate $Z$, is $0$.
+
+\subsection{Reliability of the computation}
+
+The computation was carried out by three programs, written separately except that the third reuses the planarity routine of the second as an untrusted oracle. They determine the orbits in three different ways (the first as the matrices that are minimal under a canonical form, the second by marking all images of each matrix in a table of all $2^{25}$ matrices, and the third by closing each matrix under generators of $\Gamma$), and the first two use planarity tests of their own. They agree on the $647$ orbits whose representatives pass (T1), on the sizes of these orbits and on the size of $L(Z)$ for each of them; the first and the third also agree on the multiset of the pairs $(|L(Z)|,\text{number of pairs})$ over the $647$ representatives. All three find no valid tuple.
+
+In the third program no planarity algorithm needs to be trusted. A set, pair, triple or representative is discarded only after the program has produced a subdivision of $K_5$ or $K_{3,3}$ contained in the graph that failed the test, and a separate verifier of about sixty lines has checked it: the subdivision is a subgraph of that graph, it has five branch vertices of degree $4$ or six of degree $3$, every other vertex has degree $0$ or $2$, the paths between branch vertices form $K_5$ or $K_{3,3}$, and every edge of the subdivision lies on one of these paths. The planarity routine taken from the second program only proposes the subdivision. A wrong answer ``non-planar'' would make the verifier fail and stop the program, and a wrong answer ``planar'' can only keep a tuple in the search; so the outcome ``no tuple survives'' depends on no planarity test. The run checked $9\,047\,085$ such subdivisions. It still relies on the verifier, on its own listing of the orbits (whose sizes sum to $2^{25}$) and on its search loops; these are cross-checked by the agreement with the other two programs described above.
+
+The first two programs repeated the search with a part of size $5$ in the role of $A$, so that $Z$ ranges over the subsets of the edge set of $K_{3,5}$; there are $95$ orbits, with sizes summing to $2^{15}$, of which $82$ pass (T1), and again no valid tuple exists. The first program also counts the ordered decompositions of $K_{2,2,5}$ and $K_{1,4,4}$, for every choice of the part in the role of $A$, and both programs count those of $K_{3,3,3}$; the counts agree with an enumeration of all $2^{|E|}$ partitions of the edges. The third gives the same counts for $K_{3,3,3}$, for $K_{2,2,5}$ with the part of size $5$ in the role of $A$, and for $K_{1,4,4}$. For example, $K_{3,3,3}$ has $65\,353\,932$ ordered decompositions into two planar spanning subgraphs, $K_{2,2,5}$ has $12\,687\,556$ and $K_{1,4,4}$ has $11\,366\,280$. For $K_{3,3,3}$, $K_{1,4,4}$ and $K_{2,2,5}$ the same counts, and counts for $K_{2,3,4}$ and $K_{2,2,3}$, were also obtained by a method that uses no planarity test: it lists all subdivisions of $K_5$ and $K_{3,3}$ in the graph and counts the edge sets that contain none of them and whose complements contain none of them. Finally, on graphs close to $J$ the programs find decompositions where they exist: for $K_{2,5,5}$ the third program counts $4\,080\,196\,800$ ordered decompositions, as does the first, and decompositions of $K_{3,4,5}$, $K_{2,5,5}$ and $K_{4,4,5}$ found by the first two programs were checked to be partitions of the edges into planar graphs. The graph $K_{4,4,5}$ has $13$ vertices, as $J$ does, and one edge more.
+
+The programs and the commands that reproduce every number above are in the supplementary material; each run takes minutes on a laptop.
+
+\subsection{Conclusion of the proof}
+
+By the outcome above, $K_{3,5,5}$ is not the union of two planar graphs, so $\theta(K_{3,5,5})\ge3$; as $K_{3,5,5}$ is a subgraph of $K_{3,5,6}$, $K_{4,5,5}$ and $K_{5,5,5}$, the same holds for them. Conversely, $K_{2,5,5}$ and $K_{2,5,6}$ are biplanar, as subgraphs of $K_{2,6,6}$ (Appendix~\ref{app:dec}). Let $(l,m,n)$ be $(3,5,5)$, $(3,5,6)$ or $(4,5,5)$, and let $A=\{a_1,\dots,a_l\}$ be the part of size $l$. The edges of $K_{l,m,n}$ not incident with $a_3,\dots,a_l$ form $K_{2,m,n}$, and the remaining edges join $a_3,\dots,a_l$ to the $m+n$ vertices outside $A$, so they form $K_{1,10}$, $K_{1,11}$ and $K_{2,10}$, respectively, which are planar. Hence $K_{l,m,n}$ is the union of the two planar graphs of a decomposition of $K_{2,m,n}$ and this third planar graph. Finally, $K_{5,5,5}$ is the union of three planar graphs \cite[Theorem~2.3]{Ya17}. So all four graphs have thickness $3$.
+
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:k2nn}}{Proof of Theorem 1.5}}\label{sec:k2nn}
+
+Let the parts of $K_{2,n,n}$ be $A=\{a_1,a_2\}$, $B$ and $C$, with $|B|=|C|=n$.
+
+(a) Let $n\ge2$, and suppose that $K_{2,n,n}$ has a subgraph isomorphic to $K_{n+1,n+1}$, with sides $P$ and $Q$. Then $|P\cup Q|=2n+2$, so $P\cup Q$ is the whole vertex set. Two vertices of one part are not adjacent, so they cannot lie on different sides; hence each part lies within $P$ or within $Q$, and $P$ is a union of parts. A union of parts of $K_{2,n,n}$ has $0$, $2$, $n$, $n+2$, $2n$ or $2n+2$ vertices, and for $n\ge2$ none of these equals $n+1$. This is a contradiction.
+
+(b) For $n=1$ the graph $K_{2,1,1}$ is planar, and $\lceil 3/4\rceil=1$. Let $n\ge2$. The edges between $B$ and $C$ form $K_{n,n}$. As in the proof of Lemma~\ref{lem:obs}, a planar subgraph of $K_{n,n}$ has at most $4n-4$ edges, and
+\[
+\theta(K_{2,n,n})\ge\theta(K_{n,n})\ge\left\lceil\frac{n^2}{4n-4}\right\rceil .
+\]
+Since $n^2/(4n-4)=(n+1)/4+1/(4(n-1))$ and $0<1/(4(n-1))\le1/4$, the number $n^2/(4n-4)$ lies in the interval $\bigl((n+1)/4,(n+2)/4\bigr]$, which contains no integer other than possibly its right end; hence $\lceil n^2/(4n-4)\rceil=\lceil (n+2)/4\rceil$. For the upper bound, $K_{2,2,2}$ is the octahedron, which is planar, and $K_{2,6,6}$, $K_{2,10,10}$ and $K_{2,14,14}$ are the unions of $2$, $3$ and $4$ planar graphs given in Appendices~\ref{app:dec} and~\ref{app:k2nn}. So $\theta(K_{2,4q-2,4q-2})\le q$ for $q=1,2,3,4$. Now let $1\le n\le14$ and $q=\lceil (n+2)/4\rceil$. Then $1\le q\le4$ and $(n+2)/4\le q$, that is, $n\le 4q-2$. So $K_{2,n,n}$ is a subgraph of $K_{2,4q-2,4q-2}$, and $\theta(K_{2,n,n})\le q$. With the lower bound, $\theta(K_{2,n,n})=q$.
+
+(c) For $n=4p+2$ the lower bound in (b) is $\lceil(4p+4)/4\rceil=p+1$. For the upper bound, in the proof of \cite[Lemma~2.2]{GY} Guo and Yang give a decomposition of $K_{2,4q,4q}$ into $q+1$ planar graphs for every $q\ge1$; with $q=p+1$, the graph $K_{2,4p+2,4p+2}$ is a subgraph of $K_{2,4p+4,4p+4}$, so its thickness is at most $p+2$.
+
+The proof of (b) uses only the four decompositions and the bound for $K_{n,n}$, and no construction of \cite{GY}.
+
+Guo and Yang \cite[Theorem~3.2]{GY} state that $\theta(K_{2,n,n})=\lceil (n+3)/4\rceil$, with no restriction on $n$. For $n\not\equiv 2\pmod 4$ this equals $\lceil (n+2)/4\rceil=\theta(K_{n,n})$, and their proof of these cases is not affected by what follows. For $n=4p+2$ the statement gives $p+2$, which is false for $n=2$, $6$, $10$ and $14$ by Theorem~\ref{thm:k2nn}(b). The lower bound $p+2$ in \cite{GY} rests on the inclusion of $K_{4p+3,4p+3}$ in $K_{2,4p+2,4p+2}$, which does not hold, by Theorem~\ref{thm:k2nn}(a). For $n=4p+2\ge18$ the bounds $p+1\le\theta(K_{2,n,n})\le p+2$ of Theorem~\ref{thm:k2nn}(c) remain, and we do not know which holds. Theorem~4.1 of \cite{GY}, $\theta(K_{1,1,n,n})=\lceil (n+3)/4\rceil$, remains true: its proof for $n=4p+2$ and $4p+3$ takes the lower bound from Theorem~3.2, but the bound follows from the inclusion of $K_{n+1,n+1}$ in $K_{1,1,n,n}$, which \cite{GY} use for $n=4p$. We are not aware of a published correction.
+
+\section{Good vertices and the link lemma}\label{sec:prelim}
+
+Sections~\ref{sec:prelim} to~\ref{sec:38} prove Theorem~\ref{thm:main}; they do not use Sections~\ref{sec:class} to~\ref{sec:k2nn}.
+
+\subsection{\texorpdfstring{Sheets of $K_{5,5,5}$}{Sheets of K(5,5,5)}}
+
+In Sections~\ref{sec:prelim} to~\ref{sec:comp}, $K=K_{5,5,5}$, with three parts of five vertices each; $K$ has $15$ vertices and $75$ edges. A \emph{decomposition} of $K$ into two planar graphs (Section~\ref{sec:basics}) is a pair $(S,U)$ of planar spanning subgraphs of $K$ with $E(S)\cap E(U)=\emptyset$ and $E(S)\cup E(U)=E(K)$; we always name the sheets so that $|E(S)|\ge|E(U)|$. A planar graph with $n\ge3$ vertices has at most $3n-6$ edges, so each sheet has at most $39$ edges, and $(|E(S)|,|E(U)|)$ is $(39,36)$ or $(38,37)$. Since $U$ is the complement of $S$ in $K$, the decomposition is determined by $S$.
+
+For a vertex $v$ in a part $P$ and a part $P'\ne P$, the \emph{cross-degree} $\cp_{P'}(v)$ is the number of neighbours of $v$ in $S$ that lie in $P'$. The vertex $v$ is \emph{balanced} if $\cp_{P'}(v)=\cp_{P''}(v)$ for the two parts $P',P''$ other than $P$, and then $k_v$ denotes this common value. We write $L_v=N_S(v)$ and $W_v=N_U(v)$; if $v\in P$ and $P',P''$ are the other two parts, then $L_v$ and $W_v$ partition $P'\cup P''$. For a set $T$ of vertices, $e(T)$ is the number of edges of $S$ with both ends in $T$.
+
+\begin{definition}\label{def:good}
+Let $H$ be a graph and $v$ a vertex of $H$. Then $v$ is \emph{good} in $H$ if the induced graph $H[N_H(v)]$ has a Hamiltonian cycle, that is, a cycle through all of its vertices; otherwise $v$ is \emph{bad} in $H$. A cycle has at least three vertices, so a vertex of degree at most $2$ is bad.
+\end{definition}
+
+\begin{lemma}[test for good vertices]\label{lem:test}
+Let $(S,U)$ be a decomposition of $K$ and let $v$ be a vertex.
+\begin{enumerate}
+\item[(a)] If $v$ is not balanced, then $v$ is bad in $U$.
+\item[(b)] Let $v$ be balanced with $k=k_v$. If $k\ge4$, then $v$ is bad in $U$. If $k=3$, then $v$ is good in $U$ if and only if $e(W_v)=0$. If $k=2$, then $v$ is good in $U$ if and only if the edges of $S$ with both ends in $W_v$ form a matching.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $v\in P$, with $P',P''$ the other parts. Since $U$ has no edge inside a part, $U[W_v]$ is the bipartite graph with sides $W_v\cap P'$ and $W_v\cap P''$, of sizes $5-\cp_{P'}(v)$ and $5-\cp_{P''}(v)$, whose edges are the pairs of these sides that are not edges of $S$. A cycle in a bipartite graph has equally many vertices on both sides, so if $v$ is not balanced, $U[W_v]$ has no Hamiltonian cycle. Let $v$ be balanced. If $k\ge4$, then $|W_v|\le2$. If $k=3$, then $U[W_v]$ is $K_{2,2}$ minus the edges of $S$ inside $W_v$; this is a $4$-cycle if there are none, and otherwise it has a vertex of degree at most $1$. If $k=2$, then $U[W_v]$ is $K_{3,3}$ minus the set $M$ of edges of $S$ inside $W_v$. If $M$ is a matching, it extends to a perfect matching $M'$ of $K_{3,3}$, and $K_{3,3}-M\supseteq K_{3,3}-M'$, which is a $6$-cycle. If $M$ is not a matching, some vertex meets two edges of $M$ and has degree at most $1$ in $U[W_v]$.
+\end{proof}
+
+Figure~\ref{fig:links} illustrates Lemma~\ref{lem:test}(b) for $k_v=2$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0]
+\begin{scope}[shift={(0,0)}]
+\coordinate (v) at (0,0);
+\foreach \i/\n/\s in {0/b_1/wx,1/c_1/sq,2/b_2/wx,3/c_2/sq} {\coordinate (p\i) at ({90*\i+45}:1.2);}
+\draw[thick] (p0)--(p1)--(p2)--(p3)--cycle;
+\foreach \i in {0,1,2,3} \draw (v)--(p\i);
+\node[vx,label={[yshift=-1pt]below:$v$}] at (v) {};
+\node[wx,label=above right:$b_1$] at (p0) {}; \node[sq,label=above left:$c_1$] at (p1) {};
+\node[wx,label=below left:$b_2$] at (p2) {}; \node[sq,label=below right:$c_2$] at (p3) {};
+\node at (0,-2.1) {(a) $v$ and its link in $S$};
+\end{scope}
+\begin{scope}[shift={(4.2,0)}]
+\foreach \i/\x in {3/-1.2,4/0,5/1.2} {\coordinate (b\i) at (\x,0.9); \coordinate (c\i) at (\x,-0.9);}
+\draw[dashed] (b3)--(c3); \draw[dashed] (b4)--(c4);
+\draw[line width=1.6pt] (b3)--(c4)--(b5)--(c3)--(b4)--(c5)--(b3);
+\draw (b5)--(c5);
+\foreach \i in {3,4,5} {\node[wx,label=above:$b_\i$] at (b\i) {}; \node[sq,label=below:$c_\i$] at (c\i) {};}
+\node at (0,-2.1) {(b) $v$ good};
+\end{scope}
+\begin{scope}[shift={(8.4,0)}]
+\foreach \i/\x in {3/-1.2,4/0,5/1.2} {\coordinate (b\i) at (\x,0.9); \coordinate (c\i) at (\x,-0.9);}
+\draw[dashed] (b3)--(c3); \draw[dashed] (b3)--(c4);
+\draw (b3)--(c5);
+\foreach \i in {4,5} \foreach \j in {3,4,5} \draw (b\i)--(c\j);
+\foreach \i in {3,4,5} {\node[wx,label=above:$b_\i$] at (b\i) {}; \node[sq,label=below:$c_\i$] at (c\i) {};}
+\node at (0,-2.1) {(c) $v$ bad};
+\end{scope}
+\end{tikzpicture}
+\caption{A vertex $v$ with $k_v=2$ in a part $A$, the other two parts being $B$ and $C$; white discs lie in $B$, grey squares in $C$. (a) Its neighbours in $S$ and its link $b_1c_1b_2c_2$ (thick; links are defined after Lemma~\ref{lem:links}). (b), (c) The graph $U[W_v]$ on $W_v=\{b_3,b_4,b_5,c_3,c_4,c_5\}$: solid lines are edges of $U$, dashed lines are edges of $S$. In (b) the edges of $S$ inside $W_v$ form a matching and $U[W_v]$ has a Hamiltonian cycle (thick). In (c) the vertex $b_3$ meets two edges of $S$ and has degree $1$ in $U[W_v]$, so $v$ is bad.}
+\label{fig:links}
+\end{figure}
+
+\subsection{Plane graphs}
+
+A \emph{plane graph} is a graph drawn in the plane without crossings; its \emph{faces} are the connected components of the complement of the drawing. We use the following standard facts on a connected plane graph $H$ with at least one edge. Each vertex $v$ has a \emph{rotation}, the cyclic order of its incident edges around $v$. Each edge $uv$ gives two \emph{darts} $(u,v)$ and $(v,u)$. The boundary of each face is traversed by a closed \emph{face walk}: the dart $(u,v)$ is followed by the dart $(v,w)$, where $vw$ is the edge following $vu$ in the rotation at $v$. Every dart lies on exactly one face walk and occurs on it once; the boundary of a face, as a point set, is the union of the vertices and edges of its walk. The \emph{length} of a face is the length of its walk, so the face lengths sum to $2|E(H)|$, and Euler's formula $|V(H)|-|E(H)|+F=2$ holds, where $F$ is the number of faces.
+
+A pair of consecutive darts $(u,v),(v,w)$ of a face walk is a \emph{corner} of that face at $v$. A vertex $v$ of degree $d\ge1$ has exactly $d$ corners, one between any two consecutive edges of its rotation; if $u_1,\dots,u_d$ are the neighbours of $v$ in rotation order, the corners are $(u_i,v,u_{i+1})$, indices modulo $d$. The two corners $(u_{i-1},v,u_i)$ and $(u_i,v,u_{i+1})$ contain the darts $(v,u_i)$ and $(u_i,v)$, so they lie on the faces on the two sides of the edge $vu_i$. A face is \emph{at} $v$ if it has a corner at $v$.
+
+A face is \emph{triangular} if it has length $3$. In a simple graph a triangular face walk is $u\,v\,w\,u$ with $u,v,w$ distinct; such a face has exactly one corner at each of its three vertices, and it does not contain both darts of any edge. Hence, if both sides of an edge are triangular, the edge lies on exactly two different faces, which we call the two faces of the edge. A \emph{triangulation} is a connected plane graph with at least $3$ vertices all of whose faces are triangular.
+
+\begin{lemma}[face lengths]\label{lem:faces}
+Let $H$ be a connected plane graph with $n\ge3$ vertices and $E$ edges. Then every face has length at least $3$, and the sum of $(\text{length}-3)$ over all faces is $3n-6-E$. In particular $E\le 3n-6$, with equality if and only if $H$ is a triangulation.
+\end{lemma}
+
+\begin{proof}
+A face of length $1$ would need a loop. If a face walk has length $2$, it is $u\,v\,u$; the dart $(v,u)$ follows $(u,v)$, so $vu$ is the only edge at $v$, and likewise $uv$ is the only edge at $u$; as $H$ is connected, $H$ is a single edge, against $n\ge3$. With $F=2-n+E$ faces of total length $2E$, the sum of $(\text{length}-3)$ is $2E-3F=3n-6-E$.
+\end{proof}
+
+\begin{lemma}[connectivity]\label{lem:conn}
+A planar graph on $15$ vertices with $37$, $38$ or $39$ edges is connected. A planar graph on $15$ vertices with $36$ edges is connected, or consists of an isolated vertex and a connected planar graph on $14$ vertices with $36$ edges.
+\end{lemma}
+
+\begin{proof}
+A component with $m$ vertices has at most $0$, $1$ or $3m-6$ edges for $m=1$, $m=2$, $m\ge3$. If there are at least two components, the total is at most $3\cdot14-6=36$, attained only by an isolated vertex and a component on $14$ vertices with $36$ edges; every other split gives at most $34$.
+\end{proof}
+
+\begin{lemma}[rotation count]\label{lem:rot}
+Let $H$ be a connected plane graph, $v$ a vertex, $m\ge2$, and let $f_1,\dots,f_m$ be distinct faces at $v$, each with exactly one corner at $v$, and $e_1,\dots,e_m$ distinct edges at $v$ such that $f_i$ and $f_{i+1}$ are the faces on the two sides of $e_i$ (indices modulo $m$). Then $v$ has degree $m$, and $e_1,\dots,e_m$ are all the edges at $v$.
+\end{lemma}
+
+\begin{proof}
+Let $c_i$ be the corner of $f_i$ at $v$. The face walk of $f_i$ passes $v$ only at $c_i$, so every edge at $v$ that lies on $f_i$ is one of the two edges of $c_i$; hence the edges of $c_i$ are $e_{i-1}$ and $e_i$. The corner next to $c_i$ across $e_i$ lies on the other face of $e_i$, which is $f_{i+1}$, so it is $c_{i+1}$. Thus $c_1,c_2,\dots,c_m$ are consecutive corners in the rotation at $v$, always continuing in the same direction (from $c_{i+1}$ the walk crosses $e_{i+1}\ne e_i$), and the sequence returns to $c_1$ after $m$ steps without repetition. Hence $v$ has exactly $m$ corners, so degree $m$, and its edges are $e_1,\dots,e_m$.
+\end{proof}
+
+\begin{lemma}[links]\label{lem:links}
+Let $H$ be a connected plane graph with $n\ge4$ vertices, and let $v$ be a vertex all of whose faces are triangular. Let $u_1,\dots,u_d$ be the neighbours of $v$ in rotation order. Then $d\ge3$, the faces at $v$ are the $d$ distinct faces $v\,u_i\,u_{i+1}$, the edge $vu_i$ lies on the faces $v\,u_{i-1}\,u_i$ and $v\,u_i\,u_{i+1}$, and $u_1u_2\cdots u_du_1$ is a cycle in $H$. In particular $v$ is good in $H$.
+\end{lemma}
+
+We call the cycle $u_1u_2\cdots u_du_1$ the \emph{link} of $v$.
+
+\begin{proof}
+As $H$ is connected and $n\ge2$, $d\ge1$. If $d=1$, the corner $(u_1,v,u_1)$ lies on a face walk containing $u_1\,v\,u_1$, which is not a triangular walk. Let $d=2$. The corners $(u_1,v,u_2)$ and $(u_2,v,u_1)$ lie on triangular faces $f_1$ and $f_2$ with walks $u_1\,v\,u_2\,u_1$ and $u_2\,v\,u_1\,u_2$; these consist of different darts, so $f_1\ne f_2$, and both are bounded by the $3$-cycle $C=u_1vu_2$. By the Jordan curve theorem the complement of $C$ has two components. Let $D$ be the one containing $f_1$. The face $f_1$ is open, and since its boundary is $C$, which is disjoint from $D$, it is also closed in $D$; as $D$ is connected, $f_1=D$. Likewise $f_2$ is a whole component of the complement of $C$, and as $f_2\ne f_1$ it is the other one. Then the plane is $f_1\cup f_2\cup C$, so $H=C$ has three vertices, against $n\ge4$. Hence $d\ge3$. Each corner $(u_i,v,u_{i+1})$ lies on a triangular face, whose walk is $u_i\,v\,u_{i+1}\,u_i$; so $u_iu_{i+1}$ is an edge, and the faces at $v$ are the faces $v\,u_i\,u_{i+1}$, which are distinct because a triangular face has only one corner at $v$. The two corners containing the darts of $vu_i$ are $(u_{i-1},v,u_i)$ and $(u_i,v,u_{i+1})$. The $u_i$ are distinct because $H$ is simple, so $u_1\cdots u_du_1$ is a cycle through all of $N_H(v)$, that is, a Hamiltonian cycle of $H[N_H(v)]$.
+\end{proof}
+
+\begin{lemma}[link lemma]\label{lem:link}
+Let $H$ be a connected plane graph with $n\ge4$ vertices and $3n-6-s$ edges. Then at most $4s$ vertices are bad in $H$, and every bad vertex lies on a face of length at least $4$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:links}, a vertex all of whose faces are triangular is good. So every bad vertex lies on a face of length $L\ge4$. Such a face has at most $L$ distinct vertices, and $L\le4(L-3)$ for $L\ge4$. By Lemma~\ref{lem:faces} the sum of $(L-3)$ over all faces is $s$, so the number of vertices on faces of length at least $4$ is at most $4s$.
+\end{proof}
+
+\begin{lemma}[two equal links]\label{lem:samelink}
+Let $H$ be a connected plane graph with $n\ge4$ vertices, and let $u\ne v$ be vertices all of whose faces are triangular and whose links are the same $4$-cycle $D$. Then $H$ has exactly six vertices.
+\end{lemma}
+
+\begin{proof}
+Let $ab$ be an edge of $D$. It is an edge of the link of $u$ and of the link of $v$, so $u\,a\,b$ and $v\,a\,b$ are faces (Lemma~\ref{lem:links}); they are different, so they are the two faces of $ab$. Let $a$ be a vertex of $D$ with neighbours $b,b'$ on $D$. Then $uab$ and $vab$ are the faces of $ab$; $vab$ and $vab'$ are the faces of $av$ (Lemma~\ref{lem:links} at $v$); $vab'$ and $uab'$ are the faces of $ab'$; and $uab'$ and $uab$ are the faces of $au$. These four triangular faces and the four edges $ab,av,ab',au$ satisfy the hypotheses of Lemma~\ref{lem:rot} at $a$, so $N_H(a)=\{b,v,b',u\}$. Hence every vertex of $D$ has all its neighbours in $V(D)\cup\{u,v\}$, and so do $u$ and $v$. As $H$ is connected, $V(H)=V(D)\cup\{u,v\}$.
+\end{proof}
+
+Figure~\ref{fig:samelink} shows the configuration of Lemma~\ref{lem:samelink}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.1]
+\coordinate (a) at (-1,0); \coordinate (b) at (0,1); \coordinate (a2) at (1,0); \coordinate (b2) at (0,-1);
+\coordinate (u) at (0,0); \coordinate (v) at (2.6,0);
+\draw[thick] (a)--(b)--(a2)--(b2)--cycle;
+\foreach \p in {a,b,a2,b2} \draw (u)--(\p);
+\draw (v)--(a2);
+\draw (v)--(b);
+\draw (v)--(b2);
+\draw (v) .. controls (2.6,2.4) and (-2.2,2.2) .. (a);
+\node[vx,label=left:$a$] at (a) {}; \node[vx,label=above:$b$] at (b) {};
+\node[vx,label={[xshift=2pt]above:$a'$}] at (a2) {}; \node[vx,label=below:$b'$] at (b2) {};
+\node[wx,label={[inner sep=1pt]below left:$u$}] at (u) {}; \node[wx,label=right:$v$] at (v) {};
+\end{tikzpicture}
+\caption{Two vertices $u$ and $v$ whose links are the same $4$-cycle $D=a\,b\,a'\,b'$ (thick). The cycle $D$ separates $u$ from $v$, and every vertex of $D$ has degree $4$; by Lemma~\ref{lem:samelink} no other vertex exists.}
+\label{fig:samelink}
+\end{figure}
+
+A plane graph is \emph{properly $3$-coloured} if its vertices are partitioned into three classes with no edge inside a class; a face is \emph{rainbow} if its walk has one vertex in each class.
+
+\begin{lemma}[rainbow triangulations]\label{lem:rainbow}
+Let $H$ be a triangulation with $n\ge4$ vertices and $F$ faces, properly $3$-coloured. Then every face is rainbow; the link of every vertex $v$ alternates between the two classes other than that of $v$, so that $v$ has the same number $h(v)\ge2$, its \emph{half-degree}, of neighbours in each of them and degree $2h(v)$; the sum of $h$ over each class is $F/2$; and $H$ has exactly $F/2$ edges between any two classes.
+\end{lemma}
+
+\begin{proof}
+A triangular face has three pairwise adjacent vertices, which lie in three different classes. By Lemma~\ref{lem:links} the link of $v$ is a cycle; consecutive vertices of the link are adjacent and both are adjacent to $v$, so they lie in the two classes other than that of $v$, alternately. So the length of the link is even and at least $3$, hence $2h(v)$ with $h(v)\ge2$. The vertex $v$ lies on exactly $2h(v)$ faces (Lemma~\ref{lem:links}) and every face has exactly one vertex in a given class, so the degrees in a class sum to $F$. Every face has exactly one side between two given classes and every edge lies on two faces, so there are $F/2$ edges between them.
+\end{proof}
+
+\section{The case of 39 edges}\label{sec:39}
+
+In this section $(S,U)$ is a decomposition of $K$ with $|E(S)|=39$ and $|E(U)|=36$, and $A,B,C$ are the parts. By Lemma~\ref{lem:conn} $S$ is connected; we fix a plane embedding of $S$, which by Lemma~\ref{lem:faces} is a triangulation with $2\cdot15-4=26$ faces. The parts properly $3$-colour $S$.
+
+\begin{lemma}\label{lem:39facts}
+\begin{enumerate}
+\item[(a)] Every vertex $v$ is balanced, with $2\le k_v\le5$, and $d_S(v)=2k_v$.
+\item[(b)] In each part the values $k_v$ sum to $13$, and form one of the multisets $\{2,2,2,2,5\}$, $\{2,2,2,3,4\}$, $\{2,2,3,3,3\}$.
+\item[(c)] $S$ has exactly $13$ edges between any two parts.
+\item[(d)] $d_U(v)=10-2k_v$, and $W_v$ has $5-k_v$ vertices in each of the two parts not containing $v$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a), (c) and the sum in (b) are Lemma~\ref{lem:rainbow} with $F=26$ and $k_v=h(v)$; also $k_v\le5$ because a part has five vertices. Five integers in $\{2,\dots,5\}$ with sum $13$ form one of the three listed multisets. (d) follows from (a).
+\end{proof}
+
+\begin{lemma}\label{lem:39k34}
+Every vertex $v$ with $k_v\in\{3,4\}$ is bad in $U$.
+\end{lemma}
+
+\begin{proof}
+If $k_v=4$, this is Lemma~\ref{lem:test}(b). Let $k_v=3$, say $v\in A$ with link $b_1c_1b_2c_2b_3c_3$, so $W_v=\{b_4,b_5,c_4,c_5\}$. Suppose $v$ is good; by Lemma~\ref{lem:test}(b) none of $b_4c_4,b_4c_5,b_5c_4,b_5c_5$ is an edge of $S$. Each of $b_4,b_5$ has at least $2$ neighbours in $C$ (Lemma~\ref{lem:39facts}(a)), all in $\{c_1,c_2,c_3\}$, and each of $c_4,c_5$ has at least $2$ neighbours in $B$, all in $\{b_1,b_2,b_3\}$. These $8$ edges are distinct and differ from the $6$ edges of the link, so $S$ has at least $14$ edges between $B$ and $C$, against Lemma~\ref{lem:39facts}(c).
+\end{proof}
+
+\begin{lemma}\label{lem:39k2}
+Let $v\in A$ be good in $U$ with $k_v=2$, let $b_1c_1b_2c_2$ be its link, $R_B=B\setminus\{b_1,b_2\}$ and $R_C=C\setminus\{c_1,c_2\}$. Then the edges of $S$ between $R_B$ and $R_C$ form a perfect matching, every vertex of $R_B\cup R_C$ has $k=2$, and $k_{b_1}+k_{b_2}=k_{c_1}+k_{c_2}=7$. If no vertex of $K$ has $k=5$, then $\{b_1,b_2\}$ and $\{c_1,c_2\}$ are exactly the vertices with $k\ge3$ in $B$ and in $C$.
+\end{lemma}
+
+\begin{proof}
+Here $W_v=R_B\cup R_C$, and by Lemma~\ref{lem:test}(b) the set $M$ of edges of $S$ between $R_B$ and $R_C$ is a matching. Each $r\in R_B$ has $k_r\ge2$ neighbours in $C$, at most $\deg_M(r)$ of them in $R_C$, so at least $2-\deg_M(r)$ in $\{c_1,c_2\}$; summing over $R_B$, at least $6-|M|$ edges of $S$ join $R_B$ to $\{c_1,c_2\}$, and likewise at least $6-|M|$ join $R_C$ to $\{b_1,b_2\}$. With the $4$ edges of the link and the $|M|$ edges of $M$, $S$ has at least $4+|M|+2(6-|M|)=16-|M|$ edges between $B$ and $C$. By Lemma~\ref{lem:39facts}(c), $16-|M|\le13$, so $|M|=3$ and equality holds throughout: every $r\in R_B$ has exactly one neighbour in $R_C$ and one in $\{c_1,c_2\}$, so $k_r=2$, and likewise for $R_C$. Then $k_{b_1}+k_{b_2}=13-6=7$ by Lemma~\ref{lem:39facts}(b), and the same holds for $c_1,c_2$. The pair $\{k_{b_1},k_{b_2}\}$ is $\{3,4\}$ or $\{2,5\}$; if no vertex has $k=5$, it is $\{3,4\}$, and the other three vertices of $B$ have $k=2$. The same holds in $C$.
+\end{proof}
+
+\begin{lemma}\label{lem:39few}
+If no vertex has $k=5$, then each part contains at most one vertex that is good in $U$, and not all three parts contain one.
+\end{lemma}
+
+\begin{proof}
+By Lemmas~\ref{lem:test}(b) and~\ref{lem:39k34}, good vertices have $k=2$. Let $H_A,H_B,H_C$ be the sets of vertices with $k\ge3$ in $A,B,C$. Suppose $a\ne a'$ in $A$ are good. By Lemma~\ref{lem:39k2} both links are $4$-cycles on $H_B\cup H_C$, with two vertices in each of $B$ and $C$; the only $4$-cycle on these four vertices that alternates between $B$ and $C$ is the complete bipartite graph between $H_B$ and $H_C$, so both links are the same cycle. By Lemma~\ref{lem:samelink}, $S$ has six vertices, a contradiction.
+
+Suppose $a\in A$, $b\in B$ and $c\in C$ are good. By Lemma~\ref{lem:39k2} the link of $a$ is the complete bipartite graph between $H_B$ and $H_C$, the link of $b$ that between $H_A$ and $H_C$, and the link of $c$ that between $H_A$ and $H_B$. So $S$ contains the octahedron $O=K_{2,2,2}$ on $H_A\cup H_B\cup H_C$. In the plane embedding of $O$ inherited from $S$ there are $2-6+12=8$ faces of total length $24$, each of length at least $3$ (Lemma~\ref{lem:faces}), so all are triangular; their boundaries are triangles of $O$, each with one vertex in each of $H_A,H_B,H_C$. The vertex $a\notin V(O)$ lies in one of these faces, and every edge of $S$ from $a$ to a vertex of $O$ ends on the boundary of that face, which has three vertices. But $a$ is adjacent to the four vertices of $H_B\cup H_C$.
+\end{proof}
+
+\begin{proposition}\label{prop:39}
+If $|E(S)|=39$, then $U$ is not planar.
+\end{proposition}
+
+\begin{proof}
+Suppose $U$ is planar. By Lemma~\ref{lem:39facts}(d), a vertex with $k=5$ is isolated in $U$. If two or more vertices have $k=5$, then the $36$ edges of $U$ lie on at most $13$ vertices, more than $3\cdot13-6=33$. Suppose exactly one vertex $t$ has $k=5$. By Lemma~\ref{lem:conn}, $U-t$ is a connected planar graph with $14$ vertices and $36=3\cdot14-6$ edges; we fix a plane embedding, which is a triangulation (Lemma~\ref{lem:faces}). By Lemma~\ref{lem:link} with $s=0$, every vertex of $U-t$ is good in $U-t$, and hence good in $U$, because $t$ is isolated and the neighbourhoods in $U$ and $U-t$ agree. The two parts not containing $t$ have no vertex with $k=5$, so by Lemma~\ref{lem:39facts}(b) each of them contains a vertex with $k\in\{3,4\}$, which is bad by Lemma~\ref{lem:39k34}; a contradiction. Finally, suppose no vertex has $k=5$. Then every vertex has $U$-degree at least $2$, so $U$ is connected by Lemma~\ref{lem:conn}. We fix a plane embedding of $U$; Lemma~\ref{lem:link} with $n=15$ and $s=3$ allows at most $12$ bad vertices. By Lemma~\ref{lem:39few} at most two vertices are good, so at least $13$ are bad; a contradiction.
+\end{proof}
+
+\section{The case of 38 edges}\label{sec:38}
+
+\subsection{Reduction}
+
+In this section $(S,U)$ is a decomposition of $K$ with $|E(S)|=38$ and $|E(U)|=37$. By Lemma~\ref{lem:conn} $S$ is connected; we fix a plane embedding. It has $2-15+38=25$ faces, and by Lemma~\ref{lem:faces} the sum of $(\text{length}-3)$ over them is $1$, so $24$ faces are triangular and one face $Q$ has length $4$.
+
+\begin{lemma}\label{lem:Q}
+The face walk of $Q$ is a $4$-cycle $x_1\,y\,x_2\,z$, and its vertices can be named so that $x_1$ and $x_2$ lie in the same part. The triangular faces of $S$ are rainbow.
+\end{lemma}
+
+\begin{proof}
+Let $w_0w_1w_2w_3$ be the walk of $Q$. Consecutive vertices are distinct, as there are no loops. If $w_0=w_2$, write the walk as $a\,b\,a\,c$. The dart $(b,a)$ follows $(a,b)$, so $b$ has degree $1$; likewise $c$ has degree $1$; and at $a$ the rotation passes from $c$ to $b$ and from $b$ to $c$, so $a$ has degree $2$ (if $b=c$, the dart $(a,b)$ would occur twice on the walk). Then $\{a,b,c\}$ is a component, so $S$ has three vertices, a contradiction. The case $w_1=w_3$ is the same. So $Q$ is bounded by a $4$-cycle $x_1yx_2z$. Its vertices are properly coloured by the three parts. If $x_1$ and $x_2$ lie in different parts, then $y$ and $z$, each adjacent to both, lie in the third part; renaming, $x_1$ and $x_2$ lie in one part. A triangular face has three pairwise adjacent vertices, hence one in each part.
+\end{proof}
+
+From now on $X$ denotes the part containing $x_1$ and $x_2$.
+
+\begin{lemma}\label{lem:reduce}
+If $y$ and $z$ lie in different parts and $yz$ is not an edge of $S$, then $U$ is not planar.
+\end{lemma}
+
+\begin{proof}
+Then $yz$ is an edge of $K$, hence of $U$. If $U$ were planar, then $S+yz$, with $yz$ drawn inside $Q$, and $U-yz$ would be the sheets of a decomposition of $K$ with $39$ and $36$ edges, against Proposition~\ref{prop:39}.
+\end{proof}
+
+So two kinds remain (Figure~\ref{fig:kinds}).
+\begin{itemize}
+\item[\Rone] $y$ lies in a part $Y$, $z$ lies in the third part $Z$, and $yz$ is an edge of $S$ (drawn outside $Q$).
+\item[\Rtwo] $y$ and $z$ lie in the same part $Y$, and $Z$ is the third part.
+\end{itemize}
+The vertices $x_1,y,x_2,z$ are the \emph{quad vertices}; the other eleven vertices are \emph{inner}. Every face at an inner vertex is triangular. In \Rtwo{} the roles of $\{x_1,x_2\}$ and $\{y,z\}$ are symmetric. Kind \Rone{} is split into \Ronea{} and \Roneb{} in Lemma~\ref{lem:R1}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.78]
+% (a) reducible
+\begin{scope}[shift={(0,0)}]
+\fill[black!10] (-1,0)--(0,1.2)--(1,0)--(0,-1.2)--cycle;
+\draw (-1,0)--(0,1.2)--(1,0)--(0,-1.2)--cycle;
+\draw[dashed] (0,1.2)--(0,-1.2);
+\stubs
+\node[vx,label=left:$x_1$] at (-1,0) {}; \node[vx,label=right:$x_2$] at (1,0) {};
+\node[wx,label={[xshift=6pt]above:$y$}] at (0,1.2) {}; \node[sq,label={[xshift=6pt]below:$z$}] at (0,-1.2) {};
+\node at (0,-2.6) {(a) $yz\notin E(S)$};
+\end{scope}
+% (b) R1a
+\begin{scope}[shift={(5.4,0)}]
+\fill[black!10] (-0.8,0)--(0,1.2)--(1.2,0)--(0,-1.2)--cycle;
+\draw (-0.8,0)--(0,1.2)--(1.2,0)--(0,-1.2)--cycle;
+\draw (0,1.2) .. controls (-1.9,1.0) and (-1.9,-1.0) .. (0,-1.2);
+\node[vx,label={[xshift=1pt]right:$x_1$}] at (-0.8,0) {}; \node[vx,label=right:$x_2$] at (1.2,0) {};
+\node[vx,label=left:$a_2$] at (-2.4,0) {};
+\draw (-2.4,0) .. controls (-2.4,1.0) and (-1.2,1.5) .. (0,1.2);
+\draw (-2.4,0) .. controls (-2.4,-1.0) and (-1.2,-1.5) .. (0,-1.2);
+\node[wx,label=above:$y$] at (0,1.2) {}; \node[sq,label=below:$z$] at (0,-1.2) {};
+\node at (0,-2.6) {(b) \Ronea};
+\end{scope}
+% (c) R1b
+\begin{scope}[shift={(9.9,0)}]
+\fill[black!10] (-0.6,0)--(0,1.2)--(1.2,0)--(0,-1.2)--cycle;
+\draw (-0.6,0)--(0,1.2)--(1.2,0)--(0,-1.2)--cycle;
+\draw (0,1.2) .. controls (-3.0,1.2) and (-3.0,-1.2) .. (0,-1.2);
+\node[vx,label={[xshift=1pt]right:$x_1$}] at (-0.6,0) {}; \node[vx,label=right:$x_2$] at (1.2,0) {};
+\node[vx,label={[xshift=-2pt,yshift=-2pt]below:$a_1$}] at (-1.55,0) {};
+\draw (-1.55,0)--(0,1.2); \draw (-1.55,0)--(0,-1.2);
+\node at (-1.05,0) {\scriptsize$\cdots$};
+\node[wx,label=above:$y$] at (0,1.2) {}; \node[sq,label=below:$z$] at (0,-1.2) {};
+\node at (0,-2.6) {(c) \Roneb};
+\end{scope}
+% (d) R2
+\begin{scope}[shift={(14.5,0)}]
+\fill[black!10] (-1,0)--(0,1.2)--(1,0)--(0,-1.2)--cycle;
+\draw (-1,0)--(0,1.2)--(1,0)--(0,-1.2)--cycle;
+\stubs
+\node[vx,label=left:$x_1$] at (-1,0) {}; \node[vx,label=right:$x_2$] at (1,0) {};
+\node[wx,label={[xshift=6pt]above:$y$}] at (0,1.2) {}; \node[wx,label={[xshift=6pt]below:$z$}] at (0,-1.2) {};
+\node at (0,-2.6) {(d) \Rtwo};
+\end{scope}
+\end{tikzpicture}
+\caption{The quadrilateral face $Q=x_1\,y\,x_2\,z$ (shaded). Black discs lie in $X$, white discs in $Y$, grey squares in $Z$. (a) $y,z$ in different parts and $yz\notin E(S)$: adding $yz$ inside $Q$ gives a $39$-edge sheet (Lemma~\ref{lem:reduce}). (b) Kind \Ronea: the edge $yz$ lies on the faces $x_1yz$ and $a_2yz$, and $x_1$ has degree $2$. (c) Kind \Roneb: the faces of $yz$ are $a_1yz$ and $a_2yz$ (the face $a_2yz$ is not drawn) with $a_1,a_2$ inner. (d) Kind \Rtwo: $y,z\in Y$. Grey stubs indicate further edges.}
+\label{fig:kinds}
+\end{figure}
+
+\subsection{Degrees, edge counts and a counting identity}
+
+For a part $P$, let $e_P$ be the number of edges of $S$ between the two parts other than $P$. For a vertex $u\notin P$, let $\delta_P(u)$ be the number of neighbours of $u$ in $S$ that lie in the part that is neither $P$ nor the part of $u$. Summing $\delta_P$ over one of the two parts other than $P$ counts each of the $e_P$ edges once.
+
+\begin{lemma}[degrees]\label{lem:deg}
+Every inner vertex $v$ is balanced with $k_v\ge2$, and its link is a cycle of length $2k_v$ that alternates between the two parts not containing $v$. Moreover:
+\begin{itemize}
+\item[\Rone] $x_1$ and $x_2$ are balanced with $k\ge1$; $\cp_X(y)=\cp_Z(y)+1$ with $\cp_Z(y)\ge1$; $\cp_X(z)=\cp_Y(z)+1$ with $\cp_Y(z)\ge1$.
+\item[\Rtwo] $\cp_Y(x_i)=\cp_Z(x_i)+1$ with $\cp_Z(x_i)\ge1$ for $i=1,2$; $\cp_X(w)=\cp_Z(w)+1$ with $\cp_Z(w)\ge1$ for $w=y,z$.
+\end{itemize}
+In particular, the balanced vertices are the inner vertices and, in \Rone, $x_1$ and $x_2$.
+\end{lemma}
+
+\begin{proof}
+For an inner vertex this is Lemma~\ref{lem:links}, as in the proof of Lemma~\ref{lem:rainbow}. Let $u$ be a quad vertex. Its faces are triangular except the face $Q$, which has one corner at $u$ (the walk of $Q$ is a cycle). Going around $u$ through the triangular corners from one neighbour of $u$ on $Q$ to the other, we meet all neighbours of $u$, and consecutive ones are adjacent, so they alternate between the two parts other than the part of $u$. At $y$ the neighbours on $Q$ are $x_1$ and $x_2$, both in $X$; so this sequence starts and ends in $X$ and has one more vertex in $X$ than in the third part, and it has a vertex in the third part, as $x_1$ and $x_2$ are not adjacent. The same holds at $z$, and in \Rtwo{} at $x_1$ and $x_2$, whose neighbours on $Q$ are $y$ and $z$, in one part. In \Rone{} the neighbours of $x_i$ on $Q$ are $y\in Y$ and $z\in Z$, so the sequence has equally many vertices in $Y$ and $Z$, at least one each.
+\end{proof}
+
+\begin{lemma}[edge counts]\label{lem:counts}
+In \Rone, $e_X=12$ and $e_Y=e_Z=13$. In \Rtwo, $e_X=e_Y=12$ and $e_Z=14$, and the values $k_v$, $v\in Z$, sum to $12$.
+\end{lemma}
+
+\begin{proof}
+Each triangular face has one side between each two parts. The face $Q$ has two sides between $X$ and $Y$ and two between $X$ and $Z$ in \Rone, and four sides between $X$ and $Y$ in \Rtwo. Each edge has two sides, so in \Rone{} there are $24/2$ edges between $Y$ and $Z$ and $(24+2)/2$ between $X$ and each other part, and in \Rtwo{} there are $(24+4)/2$ edges between $X$ and $Y$ and $24/2$ for the other two pairs. In \Rtwo{} every vertex of $Z$ is inner, so it lies on exactly $2k_v$ faces (Lemma~\ref{lem:links}); each triangular face contains exactly one vertex of $Z$ and $Q$ contains none, so these degrees sum to $24$.
+\end{proof}
+
+\begin{lemma}[counting identity]\label{lem:ident}
+For every vertex $v$ in a part $P$,
+\[
+\sum_{w\in W_v}\delta_P(w)=e_P-e(L_v)+e(W_v).
+\]
+Let $v$ be balanced and good in $U$.
+\begin{enumerate}
+\item[(i)] If $k_v=2$, then $e(L_v)=4$, and the sum equals $e_P-4+e(W_v)\le e_P-1$.
+\item[(ii)] If $k_v=3$ and $e(L_v)\ge6$, then the sum equals $e_P-e(L_v)\le e_P-6$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Every edge of $S$ between the two parts other than $P$ has both ends in $L_v$, both in $W_v$, or one end in each. The sum of $\delta_P$ over $L_v$ counts the first kind twice and the third kind once, so it equals $e_P+e(L_v)-e(W_v)$; the sum over all ten vertices outside $P$ is $2e_P$; subtracting gives the identity. Let $k_v=2$. Then $L_v$ has two vertices in each of the two other parts, so $e(L_v)\le4$. By Lemma~\ref{lem:deg}, $v$ is inner or one of $x_1,x_2$ in \Rone. If $v$ is inner, its link is a $4$-cycle on $L_v$, so $e(L_v)=4$. If $v=x_i$ in \Rone, the sequence of neighbours from $y$ to $z$ in the proof of Lemma~\ref{lem:deg} is $y,w_1,w_2,z$ and gives three edges $yw_1,w_1w_2,w_2z$ of $S[L_v]$, and $yz$ is a fourth. By Lemma~\ref{lem:test}(b), $e(W_v)\le3$ if $k_v=2$, and $e(W_v)=0$ if $k_v=3$.
+\end{proof}
+
+\subsection{Two links in one part}
+
+\begin{lemma}[two $4$-links]\label{lem:two4}
+Let $u\ne v$ be inner vertices of one part $P$ with $k_u=k_v=2$, and let $P',P''$ be the other parts. The links of $u$ and $v$ are $4$-cycles on $L_u$ and $L_v$, each with two vertices in $P'$ and two in $P''$.
+\begin{enumerate}
+\item[(a)] $L_u\ne L_v$.
+\item[(b)] If $L_u$ and $L_v$ have exactly three common vertices, then the common vertex that is alone in its part among the three has degree $4$ in $S$, with exactly two neighbours in each part other than its own.
+\item[(c)] If $L_u$ and $L_v$ have exactly two common vertices $a\in P'$ and $b\in P''$, then $ab$ is an edge of $S$ whose two faces are $uab$ and $vab$. In particular no third inner vertex $w$ with $k_w=2$ has $a,b\in L_w$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+A $4$-cycle with two vertices in each of $P'$ and $P''$ and no edge inside a part is the complete bipartite graph between its two pairs; so a link of this kind is determined by its vertex set, and each of its vertices in $P'$ is adjacent in it to each of its vertices in $P''$.
+(a) If $L_u=L_v$, the two links are the same $4$-cycle, and $S$ has six vertices by Lemma~\ref{lem:samelink}; a contradiction.
+(b) Let the common vertices be $a,a'\in P'$ and $b\in P''$ (the case with two in $P''$ is the same). Then $ab$ and $a'b$ are edges of both links, so $uab$, $ua'b$, $vab$, $va'b$ are faces (Lemma~\ref{lem:links}). Each edge lies on two faces, so the faces of $ab$ are $uab$ and $vab$, and those of $a'b$ are $ua'b$ and $va'b$; the faces of $bu$ are $uab,ua'b$ and those of $bv$ are $vab,va'b$ (Lemma~\ref{lem:links} at $u$ and at $v$). By Lemma~\ref{lem:rot} at $b$, the vertex $b$ has degree $4$ with neighbours $a,a'\in P'$ and $u,v\in P$.
+(c) The vertices $a$ and $b$ are adjacent in both links, so $uab$ and $vab$ are faces, and they are the two faces of $ab$. A third such vertex $w$ would give a third face $wab$.
+\end{proof}
+
+\begin{lemma}[a $4$-link and a $6$-link]\label{lem:46}
+Let $f,g$ be inner vertices of one part $P$ with $k_f=2$ and $k_g=3$, and let $g$ be good in $U$ with $e(L_g)=6$; so $S[L_g]$ is the link $\Lambda_g$ of $g$, a $6$-cycle. Let $\Lambda_f$ be the link of $f$, a $4$-cycle on $L_f$. Then $L_f\not\subseteq L_g$, and $L_f\setminus L_g$ is either the two vertices of $L_f$ in one part, or a single vertex $r$; in the second case the vertex $p$ of $\Lambda_f$ opposite to $r$ has degree $4$ in $S$.
+\end{lemma}
+
+\begin{proof}
+If $L_f\subseteq L_g$, the four edges of $\Lambda_f$ lie in $S[L_g]=\Lambda_g$, but a $6$-cycle contains no $4$-cycle. The vertices of $L_f$ outside $L_g$ lie in $W_g$, and $e(W_g)=0$ by Lemma~\ref{lem:test}(b); so they form a nonempty independent set of the $4$-cycle $\Lambda_f$, that is, a single vertex or a pair of opposite vertices, and opposite vertices of $\Lambda_f$ lie in one part. Let it be a single vertex $r$, and let $\Lambda_f=p\,q\,r\,t$. Then $p,q,t\in L_g$, so the edges $pq$ and $pt$ lie in $S[L_g]=\Lambda_g$ and are edges of the link of $g$; they are also edges of the link of $f$. Hence $fpq$, $fpt$, $gpq$, $gpt$ are faces (Lemma~\ref{lem:links}): the faces of $pq$ are $fpq,gpq$, those of $pt$ are $fpt,gpt$, those of $pf$ are $fpq,fpt$, and those of $pg$ are $gpq,gpt$. By Lemma~\ref{lem:rot} at $p$, the vertex $p$ has degree $4$.
+\end{proof}
+
+\subsection{\texorpdfstring{Kind \Rone: the edge $yz$}{Kind (R1): the edge yz}}
+
+\begin{lemma}\label{lem:R1}
+Let $S$ be of kind \Rone. The edge $yz$ is not on $Q$, and its two faces are triangular faces $yza_1$ and $yza_2$ with $a_1\ne a_2$ in $X$. Exactly one of the following holds.
+\begin{enumerate}
+\item[\Ronea] One of $a_1,a_2$ is a quad vertex; after renaming, $a_1=x_1$, and $a_2$ is inner. Then $x_1$ has degree $2$ in $S$, and $T_2=S-x_1$ is a triangulation on $14$ vertices, properly $3$-coloured by $X'=X\setminus\{x_1\}$, $Y$ and $Z$. Its half-degrees $h$ (Lemma~\ref{lem:rainbow}) sum to $12$ in each class, $T_2$ has $12$ edges between any two classes, and $N_S(v)=N_{T_2}(v)$ and $k_v=h(v)$ for every vertex $v\notin\{x_1,y,z\}$.
+\item[\Roneb] $a_1$ and $a_2$ are inner vertices of $X$ adjacent to both $y$ and $z$, and $x_1,x_2$ are balanced with $k\ge2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The edges of $Q$ are $x_1y,yx_2,x_2z,zx_1$, so $yz$ is not on $Q$ and both its faces are triangular and rainbow (Lemma~\ref{lem:Q}); their third vertices lie in $X$, and they differ, since two different faces bounded by the same triangle $yza$ would make $S$ equal to that triangle, by the Jordan curve argument in the proof of Lemma~\ref{lem:links}. Suppose $a_1=x_1$ and $a_2=x_2$. Then the faces at $y$ include $Q$, $x_1yz$ and $x_2yz$, with $Q,x_1yz$ the faces of $yx_1$, $x_1yz,x_2yz$ the faces of $yz$, and $x_2yz,Q$ the faces of $yx_2$; by Lemma~\ref{lem:rot}, $N_S(y)=\{x_1,x_2,z\}$, likewise $N_S(z)=\{x_1,x_2,y\}$, and similarly $N_S(x_i)=\{y,z\}$. So $\{x_1,x_2,y,z\}$ is a component and $S$ has four vertices, a contradiction. So at most one of $a_1,a_2$ is a quad vertex.
+
+Suppose $a_1=x_1$. The faces $Q$ and $x_1yz$ are the faces of $x_1y$ and of $x_1z$, so by Lemma~\ref{lem:rot} $x_1$ has degree $2$. Deleting $x_1$ merges $Q$, $x_1yz$ and the two edges at $x_1$ into one face with walk $y\,x_2\,z$, which is triangular and rainbow. So $T_2=S-x_1$, which is connected because the two neighbours $y,z$ of $x_1$ are adjacent, is a plane graph with $14$ vertices and $36=3\cdot14-6$ edges whose faces are all triangular and rainbow, a triangulation properly coloured by $X',Y,Z$, with $24$ faces. Lemma~\ref{lem:rainbow} gives the sums and edge counts. Only $y$ and $z$ lose a neighbour when $x_1$ is deleted, so $N_S(v)=N_{T_2}(v)$ for $v\notin\{x_1,y,z\}$, and $k_v=h(v)$ for these vertices.
+
+Suppose neither $a_1$ nor $a_2$ is a quad vertex. Then they are inner vertices of $X$, adjacent to $y$ and $z$. If $x_1$ had degree $2$, its faces would be $Q$ and a triangular face containing $x_1y$ and $x_1z$, that is $x_1yz$, which would make $x_1$ one of $a_1,a_2$. So $x_1$ has degree at least $3$; being balanced (Lemma~\ref{lem:deg}), it has even degree $2k\ge4$. The same holds for $x_2$.
+\end{proof}
+
+\subsection{\texorpdfstring{Kind \Rtwo}{Kind (R2)}}
+
+\begin{proposition}\label{prop:R2}
+If $S$ is of kind \Rtwo, then at most $5$ vertices are good in $U$.
+\end{proposition}
+
+\begin{proof}
+The quad vertices are not balanced (Lemma~\ref{lem:deg}), so they are bad in $U$ (Lemma~\ref{lem:test}(a)). We show: (A) at most two vertices of $Z$ are good; (B) there are no good inner vertices in both $X$ and $Y$. Since $X$ and $Y$ each contain three inner vertices, this leaves at most $2+3=5$ good vertices.
+
+(A) Take $P=Z$; here $\delta=\delta_Z$, and $e_Z=14$ by Lemma~\ref{lem:counts}. For $u\in X$, $\delta(u)=\cp_Y(u)$, which is $k_u\ge2$ for inner $u$ and $\cp_Z(x_i)+1\ge2$ for $u=x_i$ (Lemma~\ref{lem:deg}); for $u\in Y$, $\delta(u)=\cp_X(u)$, which is $k_u\ge2$ for inner $u$ and $\cp_Z(u)+1\ge2$ for $u=y,z$. Also $\delta(u)\le5$, and $\delta$ sums to $14$ over $X$ and over $Y$. Five integers in $\{2,\dots,5\}$ with sum $14$ form one of the \emph{types}
+\[
+(2,2,2,3,5),\quad (2,2,2,4,4),\quad (2,2,3,3,4),\quad (2,3,3,3,3).
+\]
+All vertices of $Z$ are inner; by Lemma~\ref{lem:counts} their values $k$ are five integers at least $2$ with sum $12$, that is, $(2,2,2,2,4)$ or $(2,2,2,3,3)$. By Lemma~\ref{lem:test}(b), good vertices of $Z$ have $k=2$ or $k=3$.
+
+Let $v\in Z$ be good with $k_v=2$, and let $s_X$ and $s_Y$ be the sums of $\delta$ over the two vertices of $L_v$ in $X$ and in $Y$. By Lemma~\ref{lem:ident}(i) the sum of $\delta$ over $W_v$ is at most $13$; its part in $X$ (three vertices) is at least $6$, and so is its part in $Y$. Hence $14-s_X\le 7$ and $14-s_Y\le7$, and $(14-s_X)+(14-s_Y)\le13$; that is, $s_X\ge7$, $s_Y\ge7$ and $s_X+s_Y\ge15$. The pairs with sum at least $7$ in the four types are: in $(2,2,2,3,5)$ the pair $\{5,3\}$ (sum $8$) and the pairs $\{5,2\}$ (sum $7$); in $(2,2,2,4,4)$ only $\{4,4\}$ (sum $8$); in $(2,2,3,3,4)$ only the pairs $\{4,3\}$ (sum $7$); in $(2,3,3,3,3)$ none. In particular every such pair has sum $7$ or $8$.
+
+Suppose three vertices of $Z$ with $k=2$ are good, with links on $L_1,L_2,L_3$; these sets are pairwise different by Lemma~\ref{lem:two4}(a).
+\begin{itemize}
+\item If $X$ has type $(2,2,3,3,4)$ or $(2,3,3,3,3)$ and $Y$ has one of these types too, then $s_X+s_Y\le14$, which is impossible; if one of $X,Y$ has type $(2,3,3,3,3)$, no good vertex of $Z$ with $k=2$ exists at all.
+\item Let $X$ have type $(2,2,2,4,4)$; then each $L_i$ contains both vertices of $X$ with $\delta=4$, and $s_X=8$. If $L_i$ and $L_j$ ($i\ne j$) have a common vertex $t\in Y$, they have exactly three common vertices, $t$ is the one alone in its part, and by Lemma~\ref{lem:two4}(b) $t$ has two neighbours in $X$, so $\delta(t)=2$. The $Y$-pairs $\{t,d\}$ and $\{t,d'\}$ of $L_i$ and $L_j$ satisfy $d\ne d'$ by Lemma~\ref{lem:two4}(a) and have sums at least $7$, so $\delta(d),\delta(d')\ge5$, and the sum of $\delta$ over $Y$ is at least $5+5+2+2+2=16>14$. So the three $Y$-pairs are pairwise disjoint, which needs six vertices in $Y$. The case that $Y$ has type $(2,2,2,4,4)$ is symmetric.
+\item Let $X$ have type $(2,2,3,3,4)$ and $Y$ neither $(2,2,3,3,4)$ nor $(2,3,3,3,3)$ nor $(2,2,2,4,4)$, so $Y$ has type $(2,2,2,3,5)$. Then $s_X=7$, so $s_Y=8$ and every $Y$-pair is the unique pair $\{5,3\}$ of $Y$; every $X$-pair contains the vertex of $X$ with $\delta=4$. Two of the sets $L_i$ are different, so they have exactly three common vertices, namely the $Y$-pair and the vertex of $X$ with $\delta=4$, which is alone in its part; by Lemma~\ref{lem:two4}(b) it has two neighbours in $Y$, so $\delta=2$, a contradiction. The case with $X$ and $Y$ exchanged is symmetric.
+\item Let $X$ and $Y$ both have type $(2,2,2,3,5)$, with $a_5\in X$ and $b_5\in Y$ the vertices with $\delta=5$. Every pair of sum at least $7$ contains the vertex with $\delta=5$, so every $L_i$ contains $a_5$ and $b_5$. If $L_i$ and $L_j$ had a third common vertex, the vertex alone in its part among the three common ones would be $a_5$ or $b_5$, and by Lemma~\ref{lem:two4}(b) it would have $\delta=2$. So any two of the sets have exactly the common vertices $a_5,b_5$, and by Lemma~\ref{lem:two4}(c) at most two of them contain $a_5$ and $b_5$.
+\end{itemize}
+These cases cover all pairs of types, so at most two vertices of $Z$ with $k=2$ are good.
+
+Let $g\in Z$ be good with $k_g=3$. Its link is a $6$-cycle in $S[L_g]$, so $e(L_g)\ge6$, and by Lemma~\ref{lem:ident}(ii) the sum of $\delta$ over the four vertices of $W_g$ is $14-e(L_g)\le8$. As each term is at least $2$, every vertex of $W_g$ has $\delta=2$ and $e(L_g)=6$. Suppose some $f\in Z$ with $k_f=2$ is also good, and apply Lemma~\ref{lem:46}. If $L_f\setminus L_g$ consisted of the two vertices of $L_f$ in one part, both would lie in $W_g$ and have $\delta$-sum $4<7$. So $L_f\setminus L_g$ is a single vertex $r\in W_g$, with $\delta(r)=2$. The vertex $p$ of the link of $f$ opposite to $r$ lies in the part of $r$, and $\{p,r\}$ is the pair of $L_f$ in that part, of sum at least $7$; so $\delta(p)\ge5$. But $p$ has degree $4$ by Lemma~\ref{lem:46} and is adjacent to $f\in Z$, so $\delta(p)\le3$; a contradiction. Hence good vertices of $Z$ with $k=2$ and with $k=3$ do not coexist. At most two vertices of $Z$ have $k=3$, so in all cases at most two vertices of $Z$ are good.
+
+(B) Take $P=X$; here $\delta=\delta_X$, and $e_X=12$. Every vertex of $Z$ and every inner vertex of $Y$ has $\delta=k\ge2$, while $\delta(y)=\cp_Z(y)\ge1$ and $\delta(z)=\cp_Z(z)\ge1$. We claim: if an inner vertex $v$ of $X$ is good, then $\cp_Z(y)=1$ or $\cp_Z(z)=1$. Otherwise all ten vertices of $Y\cup Z$ have $\delta\ge2$. If $k_v=2$, Lemma~\ref{lem:ident}(i) bounds the sum of $\delta$ over the six vertices of $W_v$ by $11<12$. If $k_v=3$, the link of $v$ is a $6$-cycle, $e(L_v)\ge6$, and Lemma~\ref{lem:ident}(ii) bounds the sum over four vertices by $6<8$. Larger $k_v$ is excluded by Lemma~\ref{lem:test}(b). In the same way, with $P=Y$, $e_Y=12$, $\delta_Y(u)=\cp_Z(u)$ for $u\in X$ and $\delta_Y(x_i)=\cp_Z(x_i)\ge1$: if an inner vertex of $Y$ is good, then $\cp_Z(x_1)=1$ or $\cp_Z(x_2)=1$.
+
+Suppose an inner vertex of $X$ and an inner vertex of $Y$ are good. Then some $t\in\{y,z\}$ and some $s\in\{x_1,x_2\}$ have $\cp_Z=1$. Every such pair is adjacent on $Q$, and by the symmetries of \Rtwo{} we may take $s=x_1$ and $t=y$. By Lemma~\ref{lem:deg}, $\cp_X(y)=2$, so $y$ has degree $3$, with neighbours $x_1,x_2$ and one vertex $\zeta\in Z$, and its faces are $Q$, $x_1y\zeta$ and $\zeta yx_2$. Likewise $x_1$ has degree $3$, with neighbours $y,z$ and one vertex of $Z$, and its faces are $Q$, the face of $x_1y$ other than $Q$, which is $x_1y\zeta$, and a face $x_1\zeta z$. So the faces at $x_1$ or $y$ are $Q$, $x_1y\zeta$, $yx_2\zeta$ and $x_1\zeta z$, and $x_2\zeta$, $\zeta z$, $zx_2$ are edges. Deleting $x_1$ and $y$ removes the five edges $x_1y,x_1z,x_1\zeta,yx_2,y\zeta$ and merges these four faces into one face with walk $x_2\,\zeta\,z$, which is triangular and rainbow. The result $T^*=S-\{x_1,y\}$ is a plane graph with $13$ vertices, $33=3\cdot13-6$ edges and $22$ faces, all triangular and rainbow; it is connected, because the neighbours of $x_1$ and $y$ outside $\{x_1,y\}$ are $x_2$, $\zeta$ and $z$, which are pairwise adjacent in $T^*$, so a path of $S$ through $x_1$ or $y$ can be replaced by a path of $T^*$; so it is a triangulation, properly coloured by $X^*=X\setminus\{x_1\}$, $Y^*=Y\setminus\{y\}$ and $Z$. By Lemma~\ref{lem:rainbow} its half-degrees $h$ sum to $11$ in each class, and $T^*$ has $11$ edges between any two classes.
+
+Let $v$ be a good inner vertex of $X$. It is adjacent neither to $x_1$ nor to $y$ (the neighbours of $y$ are $x_1,x_2,\zeta$), so $N_S(v)=N_{T^*}(v)$, $h(v)=k_v$, and $y\in W_v$. Let $W^*=W_v\setminus\{y\}$. Every vertex of $Y^*\cup Z$ lies in $L_v$ or in $W^*$. Count the $11$ edges of $T^*$ between $Y^*$ and $Z$: they have both ends in $L_v$, one end in $L_v$ and one in $W^*$, or both ends in $W^*$; the sum of $h$ over $W^*$ counts the second kind once and the third kind twice. Hence
+\[
+11=e(L_v)+\sum_{w\in W^*}h(w)-e(W^*).
+\]
+If $k_v=2$, then $e(L_v)=4$ and $W^*$ has five vertices, so $e(W^*)\ge4+10-11=3$; but the edges of $S$ inside $W_v$ form a matching (Lemma~\ref{lem:test}(b)) and $W^*$ has only two vertices in $Y^*$, so $e(W^*)\le2$. If $k_v=3$, then $W^*$ has three vertices and $e(W^*)=0$, so $11\ge6+6$. Both are contradictions, and (B) holds.
+\end{proof}
+
+\subsection{\texorpdfstring{Kind \Ronea}{Kind (R1a)}}
+
+\begin{proposition}\label{prop:R1a}
+If $S$ is of kind \Ronea, with $x_1$ of degree $2$, then at most $5$ vertices are good in $U$: none in $X$ other than $x_1$, at most $2$ in $Y$ and at most $2$ in $Z$.
+\end{proposition}
+
+\begin{proof}
+The vertices $y$ and $z$ are not balanced (Lemma~\ref{lem:deg}), hence bad. We use $T_2=S-x_1$ and its half-degrees $h$ (Lemma~\ref{lem:R1}).
+
+\emph{The part $X$.} Let $v\in X\setminus\{x_1\}$ ($x_2$ included). Then $N_S(v)=N_{T_2}(v)$, so $v$ is balanced with $k_v=h(v)\ge2$, and its link in $T_2$ is a cycle of length $2k_v$ on $L_v$, so $e(L_v)\ge 2k_v$. All edges of $S$ between $Y$ and $Z$ are edges of $T_2$, so $e_X=12$, and every $u\in Y\cup Z$ has $\delta_X(u)=h(u)\ge2$. If $k_v=2$, the identity of Lemma~\ref{lem:ident} with $e(L_v)=4$ and $e(W_v)\le3$ bounds the sum of $\delta_X$ over the six vertices of $W_v$ by $11<12$. If $k_v=3$, Lemma~\ref{lem:ident}(ii) bounds the sum over four vertices by $6<8$. Larger $k_v$ is excluded by Lemma~\ref{lem:test}(b). So only $x_1$ can be good in $X$.
+
+\emph{The part $Y$.} Let $v\in Y\setminus\{y\}$. Then $v$ is not adjacent to $x_1$, so $N_S(v)=N_{T_2}(v)$, $k_v=h(v)$, and $x_1\in W_v$. Put $W^*=W_v\setminus\{x_1\}\subseteq X'\cup Z$. The edges of $S$ inside $W_v$ are the edges of $T_2$ inside $W^*$ and possibly $x_1z$. Every vertex of $X'\cup Z$ lies in $L_v$ or in $W^*$, and counting the $12$ edges of $T_2$ between $X'$ and $Z$ as in the proof of Proposition~\ref{prop:R2}(B) gives
+\[
+12=e(L_v)+\sum_{w\in W^*}h(w)-e(W^*).
+\]
+(Y1) Let $v$ be good with $k_v=2$. Then $L_v$ has two vertices in $X'$ and two in $Z$, and $W^*$ has the other two vertices of $X'$ and three of $Z$. As $e(L_v)=4$ and the sum of $h$ over $W^*$ is at least $10$, we get $e(W^*)\ge2$. The edges of $T_2$ inside $W^*$ form a matching (Lemma~\ref{lem:test}(b)) between the two vertices of $W^*\cap X'$ and $Z$, so $e(W^*)=2$, the sum of $h$ over $W^*$ is exactly $10$, and all five vertices of $W^*$ have $h=2$. The values $h$ in $X'$ are four integers in $\{2,\dots,5\}$ with sum $12$, two of them (on $W^*$) equal to $2$; so the pair of $L_v$ in $X'$ has sum $8$, and $X'$ has type $(2,2,4,4)$ with this pair $\{4,4\}$, or type $(2,2,3,5)$ with this pair $\{3,5\}$. In both cases the pair is determined by $X'$. The values $h$ in $Z$ are five integers at least $2$ with sum $12$, three of them (on $W^*$) equal to $2$; so the pair of $L_v$ in $Z$ has sum $6$, and $Z$ has type $(2,2,2,3,3)$ with the pair $\{3,3\}$, or type $(2,2,2,2,4)$ with a pair $\{4,2\}$.
+
+(Y2) Let $v\ne v'$ in $Y\setminus\{y\}$ be good with $k=2$. They are inner, and by (Y1) $L_v$ and $L_{v'}$ have the same pair in $X'$. If $Z$ has type $(2,2,2,3,3)$, they also have the same pair in $Z$, so $L_v=L_{v'}$, against Lemma~\ref{lem:two4}(a). If $Z$ has type $(2,2,2,2,4)$, both contain the vertex $c_4\in Z$ with $h=4$; as $L_v\ne L_{v'}$, they have exactly three common vertices and $c_4$ is alone in its part among them, so by Lemma~\ref{lem:two4}(b) $c_4$ has degree $4$ in $S$; but its degree in $S$ is at least its degree $8$ in $T_2$. So at most one vertex of $Y$ with $k=2$ is good.
+
+(Y3) Let $u\in Y\setminus\{y\}$ be good with $k_u=3$. Then $W^*=\{a,c,c'\}$ with $a\in X'$ and $c,c'\in Z$, and $e(W_u)=0$, so $12=e(L_u)+h(a)+h(c)+h(c')\ge6+6$. Hence $e(L_u)=6$ (in $S$ as well, since $x_1\notin L_u$) and $h(a)=h(c)=h(c')=2$.
+
+(Y4) Let $f,g\in Y\setminus\{y\}$ be good with $k_f=2$ and $k_g=3$. By (Y3), $e(L_g)=6$, and Lemma~\ref{lem:46} applies. The vertices of $L_f$ lie in $X'\cup Z$, so those outside $L_g$ lie in $W^*$ of $g$. If they were the two vertices of $L_f$ in one part, they would be two vertices of $X'$ (but $W^*$ of $g$ has only one) or two vertices of $Z$ with $h=2$ (but the pair of $L_f$ in $Z$ has sum $6$ by (Y1)). So $L_f\setminus L_g$ is a single vertex $r$ with $h(r)=2$. The pair of $L_f$ in $X'$ is $\{4,4\}$ or $\{3,5\}$, so $r\notin X'$; hence $r\in Z$, and the other vertex $p$ of $L_f$ in $Z$, which is opposite to $r$ in the link of $f$, has $h(p)=6-2=4$ and therefore degree at least $8$ in $S$, while Lemma~\ref{lem:46} gives degree $4$; a contradiction.
+
+The values $h$ on $Y$ have type $(2,2,2,2,4)$ or $(2,2,2,3,3)$, so at most two vertices of $Y\setminus\{y\}$ have $k=3$. By (Y2) and (Y4), at most two vertices of $Y$ are good.
+
+\emph{The part $Z$.} The same argument with $(Y,y)$ and $(Z,z)$ exchanged ($T_2$ and Lemma~\ref{lem:R1} are symmetric in them) shows that at most two vertices of $Z$ are good.
+\end{proof}
+
+\subsection{\texorpdfstring{Kind \Roneb}{Kind (R1b)}}
+
+\begin{proposition}\label{prop:R1b}
+If $S$ is of kind \Roneb, then at most $5$ vertices are good in $U$: at most $1$ in $X$, at most $2$ in $Y$ and at most $2$ in $Z$.
+\end{proposition}
+
+\begin{proof}
+The vertices $y$ and $z$ are not balanced, hence bad.
+
+\emph{The part $X$.} Take $P=X$, so $e_X=12$, and every vertex of $Y\cup Z$ other than $y,z$ is inner and has $\delta_X=k\ge2$. Let $v$ be one of the four vertices $x_1,x_2,a_1,a_2$ (Lemma~\ref{lem:R1}). It is balanced with $k_v\ge2$ and adjacent to $y$ and $z$, so every vertex of $W_v$ has $\delta_X\ge2$. If $k_v=2$, Lemma~\ref{lem:ident}(i) bounds the sum over the six vertices of $W_v$ by $11<12$. If $k_v=3$, then $e(L_v)\ge6$: for inner $v$ the link is a $6$-cycle, and for $v=x_i$ the neighbours from $y$ to $z$ give a path of five edges in $S[L_v]$ and $yz$ is a sixth. Then Lemma~\ref{lem:ident}(ii) bounds the sum over four vertices by $6<8$. Larger $k_v$ is excluded by Lemma~\ref{lem:test}(b). So these four vertices are bad, and at most one vertex of $X$ is good.
+
+\emph{The part $Y$.} Take $P=Y$, so $e_Y=13$. Every vertex of $X\cup Z$ has $\delta_Y\ge2$: inner vertices have $\delta_Y=k$; $\delta_Y(x_i)=\cp_Z(x_i)=k_{x_i}\ge2$ by Lemma~\ref{lem:R1}; and $\delta_Y(z)=\cp_X(z)=\cp_Y(z)+1\ge2$ by Lemma~\ref{lem:deg}. The sum of $\delta_Y$ is $13$ over $X$ and $13$ over $Z$. A good vertex $v$ of $Y$ is not $y$, so it is inner. If $k_v=3$, Lemma~\ref{lem:ident}(ii) bounds the sum over four vertices by $13-6=7<8$. Let $k_v=2$. Lemma~\ref{lem:ident}(i) bounds the sum over the six vertices of $W_v$ by $12$, so equality holds: every vertex of $W_v$ has $\delta_Y=2$. Hence the pair of $L_v$ in $X$ has sum $13-6=7$, and the other three vertices of $X$ have $\delta_Y=2$; likewise in $Z$. Five integers in $\{2,\dots,5\}$ with sum $13$ and at least three of them equal to $2$ form the type $(2,2,2,3,4)$, where the pair of sum $7$ is the unique pair $\{3,4\}$, or the type $(2,2,2,2,5)$, where the pairs of sum $7$ are $\{5,2\}$ (the type $(2,2,3,3,3)$ has only two entries $2$). If both $X$ and $Z$ have type $(2,2,2,3,4)$, all good vertices of $Y$ with $k=2$ have the same set $L_v$, so there is at most one by Lemma~\ref{lem:two4}(a). If $X$ has type $(2,2,2,2,5)$ and $Z$ type $(2,2,2,3,4)$, two different such sets $L_v$ would have exactly three common vertices, among them the vertex of $X$ with $\delta_Y=5$, alone in its part; by Lemma~\ref{lem:two4}(b) it would have two neighbours in $Z$, so $\delta_Y=2$; so there is at most one. The case with $X$ and $Z$ exchanged is the same. If both have type $(2,2,2,2,5)$, every such set contains the two vertices with $\delta_Y=5$; two different sets cannot have a third common vertex (by Lemma~\ref{lem:two4}(b) again), and by Lemma~\ref{lem:two4}(c) at most two sets contain both. So at most two vertices of $Y$ are good.
+
+\emph{The part $Z$.} The same argument with $(Y,y)$ and $(Z,z)$ exchanged, and $e_Z=13$, shows that at most two vertices of $Z$ are good.
+\end{proof}
+
+\subsection{Conclusion}
+
+\begin{proposition}\label{prop:38}
+If $|E(S)|=38$, then $U$ is not planar.
+\end{proposition}
+
+\begin{proof}
+If $y$ and $z$ lie in different parts and $yz\notin E(S)$, this is Lemma~\ref{lem:reduce}. Otherwise $S$ is of kind \Rtwo, \Ronea{} or \Roneb{} (Lemma~\ref{lem:R1}), and by Propositions~\ref{prop:R2}, \ref{prop:R1a} and~\ref{prop:R1b} at most $5$ of the $15$ vertices are good in $U$, so at least $10$ are bad. Suppose $U$ is planar. It has $37$ edges, so it is connected by Lemma~\ref{lem:conn}. We fix a plane embedding of $U$; Lemma~\ref{lem:link} with $n=15$ and $s=3\cdot15-6-37=2$ allows at most $8$ bad vertices, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If $K$ were the union of two planar graphs, it would have a decomposition $(S,U)$ with $|E(S)|\in\{38,39\}$ and $U$ planar. This contradicts Proposition~\ref{prop:39} or Proposition~\ref{prop:38}.
+\end{proof}
+
+\section{Computational confirmation and formalization}\label{sec:comp}
+
+This section describes a confirmation of Theorem~\ref{thm:main} by exhaustive enumeration, independent of the programs of Section~\ref{sec:k355}, and a formalization in Lean~4 of its certificates and of the upper bound $\theta(K)\le3$. The programs of this section and the Lean files are also in the supplementary material, with the commands that reproduce every number below.
+
+\paragraph{What is enumerated.} By Section~\ref{sec:prelim} the larger sheet $S$ of a decomposition has $39$ or $38$ edges. By Lemma~\ref{lem:faces} and Lemma~\ref{lem:Q}, $S$ is then the $1$-skeleton of a cell decomposition of the sphere on the $15$ vertices of $K$ whose faces are rainbow triangles, together with, if $|E(S)|=38$, one quadrilateral $x_1\,y\,x_2\,z$ with $x_1,x_2$ in one part. We call such a complex a \emph{sphere complex}. The enumerations list all of them and test, for each, whether the complement of its $1$-skeleton in $K$ is planar.
+
+\paragraph{Three methods.} The first two methods build $S$ from its restriction to two of the three parts. The first deletes the vertices of one part, enumerates the possible bipartite graphs between the other two parts, and re-inserts the deleted vertices along families of cycles of that graph that cover every edge twice; candidates are accepted by a planarity test of the library NetworkX. The second, written independently, builds $S$ from the bipartite graph $H$ between two parts (with $13$ or $14$ edges) together with, for each vertex of the third part, its link, a cycle of $H$ or, for at most one vertex, a path of $H$; its only final test is planarity, and every candidate it rejects as non-planar carries a verified Kuratowski subgraph. These two methods differ in their implementation, not in the decomposition they rest on. The third method uses a different principle: it grows a cell complex face by face from a root face, adding on an edge that lies on only one face a rainbow triangle whose third vertex is a vertex already used or the first unused vertex of its part, and keeps a complex only if every vertex link is a union of paths and the edge counts between parts stay within their forced values. A complete complex in which every edge lies on two faces, every link is one cycle, the $1$-skeleton is connected and $V-E+F=2$ is a sphere, so this method needs no planarity test. It emits every sphere complex up to a relabelling of the vertices inside the parts.
+
+\paragraph{Validation.} The first and third methods reproduce the numbers of Eulerian triangulations (triangulations with all degrees even) on $6$ to $16$ and on $6$ to $17$ vertices, respectively; by duality these numbers are terms of sequence A007083 of the OEIS \cite{OEIS} ($3$-connected cubic bipartite planar graphs). All three were compared with brute-force searches on small complete tripartite graphs (for the third method $K_{2,2,2}$, $K_{1,3,3}$, $K_{2,2,3}$, $K_{1,3,4}$, $K_{2,3,3}$, $K_{1,4,4}$, $K_{2,2,4}$, $K_{2,3,4}$, $K_{3,3,3}$), with equal results. As a positive control, the same complement test finds decompositions of the biplanar graph $K_{4,4,4}$ into two planar graphs.
+
+\paragraph{Results.} Up to isomorphism, $K$ has exactly $28$ planar subgraphs with $39$ edges and $1221$ with $38$ edges, by each of the three methods, and the three lists agree as sets of isomorphism classes. Of the $1221$ classes, $664$ are reducible as in Lemma~\ref{lem:reduce}, $159$ are of kind \Ronea, $11$ of kind \Roneb{} and $387$ of kind \Rtwo. The third method produces $2522$ labelled sphere complexes with $39$ edges and $19740$ with $38$ edges. For every one of them, and for every class of the other two lists, the complement of the sheet in $K$ contains a subdivision of $K_5$ or of $K_{3,3}$ (among the $22262$ labelled sheets, $22049$ subdivisions of $K_{3,3}$ and $213$ of $K_5$), found by NetworkX and checked by an independent subdivision checker. So no complement is planar. Considering one sheet per isomorphism class suffices because a sheet with $38$ or $39$ edges has, up to renaming the colours, only one proper $3$-colouring: every vertex lies on a triangular face, and the triangular faces are connected through shared edges (for $38$ edges, because the dual of the triangulation obtained by adding a diagonal of $Q$ is $3$-connected and stays connected when the two faces at that diagonal are removed), so an isomorphism between two sheets maps parts onto parts and is an automorphism of $K$ that carries one complement onto the other; the labelled list of the third method does not need this step.
+
+\paragraph{Tests of the lemmas.} Every lemma of Sections~\ref{sec:39} and~\ref{sec:38}, and every intermediate statement of Propositions~\ref{prop:R2}, \ref{prop:R1a} and~\ref{prop:R1b} that has an instance among the sheets, was tested on all $2522+19740$ labelled sheets; the statements that do not depend on the sizes of the parts were also tested on the analogous sheets of $K_{4,4,4}$, $K_{4,4,5}$, $K_{4,5,5}$, $K_{3,5,5}$, $K_{4,5,6}$ and $K_{5,5,6}$. Lemma~\ref{lem:link} was tested on all $6745$ connected planar graphs with $4$ to $8$ vertices, whose numbers agree with sequence A003094 of the OEIS; its bound $4s$ is attained. On the $557$ classes of kinds \Rone{} and \Rtwo{} the complement has at most $3$ good vertices. Some branches of the case analyses in Propositions~\ref{prop:R2}(A), \ref{prop:R1a}(Y2), (Y4) and~\ref{prop:R1b} have no instance among the sheets; they were checked by an exhaustive enumeration of all bipartite graphs between the two relevant parts that satisfy the edge counts and degree bounds used in the proofs.
+
+\paragraph{Formalization in Lean 4.} The certificates and the upper bound $\theta(K)\le3$ were formalized in Lean~4 \cite{Lean} with Mathlib \cite{Mathlib}. The definitions describe the vertex set $\{0,\dots,14\}$ with parts $\{0,\dots,4\}$, $\{5,\dots,9\}$, $\{10,\dots,14\}$, the graph $K$, sphere complexes in the sense above (rainbow triangles and at most one quadrilateral $x_1\,y\,x_2\,z$ with $x_1,x_2$ in one part and $y,z$ outside it, every edge on exactly two faces, every vertex link a single cycle, connected $1$-skeleton, $15-E+F=2$, and $E=38$ or $39$), and subdivisions of $K_5$ and $K_{3,3}$ given by branch vertices and paths. The following are proved in Lean, with no unproved step: $K$ has $75$ edges; each of the $22262$ listed face lists is a sphere complex whose edges join different parts, the face lists in each data file of the formalization are pairwise different, and the complement of each in $K$ contains the subdivision of $K_5$ or $K_{3,3}$ listed with it; Yang's three sheets for $n=5$ partition the edges of $K$, have $39$, $20$ and $16$ edges, and each carries a rotation system whose traced faces satisfy $V-E+F=2$ on every component with an edge. The checks of the $22262$ face lists and their certificates are carried out by \texttt{native\_decide}, so they rely on Lean's compiler in addition to its kernel; the statements on the edges of $K$ and on Yang's sheets are checked by the kernel alone.
+
+Three facts are outside the formalization: planarity itself (that a rotation system with $V-E+F=2$ on every component gives a plane embedding, and that a graph containing a subdivision of $K_5$ or $K_{3,3}$ is not planar); the reduction of a decomposition to a sphere complex (Section~\ref{sec:prelim} and Lemmas~\ref{lem:faces} and~\ref{lem:Q}); and the completeness of the list of sphere complexes. For the last of these the formalization contains the third method as a Lean program: Lean computes, again by \texttt{native\_decide}, that it reaches $2522$ face lists from the root triangle and $19740$ from the root quadrilaterals and that the complement of each contains the subdivision listed for its edge set, and it is proved that every sphere complex has a rainbow triangle that a relabelling of the vertices inside the parts moves to the root triangle of the $39$-edge enumeration, and that another such relabelling moves the quadrilateral of a sphere complex that has one to one of the six root quadrilaterals of the $38$-edge enumeration. What remains a hypothesis of the final statement is that every sphere complex has, up to a relabelling of the vertices inside the parts, the edge set of one of these face lists. The formalization was checked with Lean~4.36.0 and Mathlib at revision \texttt{fc4f59e577fe}.
+
+\section{Open questions}\label{sec:open}
+
+\paragraph{$K_{3,5,5}$ without a computer.} We do not know a proof of Theorem~\ref{thm:k355} that avoids the computer. The method of Sections~\ref{sec:prelim} to~\ref{sec:38} does not apply as it stands. With $N$ vertices and $E$ edges, the two sheets of a decomposition are together $2(3N-6)-E$ edges short of two triangulations; this slack is $11$ for $K_{3,5,5}$, against $3$ for $K_{5,5,5}$, so Lemma~\ref{lem:link} allows up to $44$ pairs of a vertex and a sheet in which the vertex is bad, while $K_{3,5,5}$ has only $26$ such pairs.
+
+\paragraph{$K_{2,n,n}$.} By Theorem~\ref{thm:k2nn}, $\theta(K_{2,4p+2,4p+2})$ is $p+1$ or $p+2$, and it is $p+1$ for $p\le3$. We conjecture that it is $p+1$ for every $p$, that is, $\theta(K_{2,n,n})=\theta(K_{n,n})$ for all $n$; the first open case is $K_{2,18,18}$.
+
+\paragraph{Problem 1.7 above thickness $2$.} Corollary~\ref{cor:main} settles Problem~1.7 of \cite{HC} for the triples with $\theta(K_{l+m,n})\le2$. For the triples with $\theta(K_{l+m,n})\ge3$ it remains open whether $\theta(K_{l,m,n})=\theta(K_{l+m,n})$ always holds. By~\eqref{eq:bhm}, $\theta(K_{16,8})=3$ and $\theta(K_{4p+4,4p+2})=p+1$; so $K_{8,8,8}$ would be a counterexample if $\theta(K_{8,8,8})=4$, and $K_{2,4p+2,4p+2}$ would be one if its thickness were $p+2$.
+
+\paragraph{The conjecture for $n=8$.} The next open case of Yang's conjecture is $n=8$, where $3\le\theta(K_{8,8,8})\le4$: the lower bound follows from $K_{16,8}\subseteq K_{8,8,8}$ and $\theta(K_{16,8})=\lceil128/44\rceil=3$ by~\eqref{eq:bhm}, and the upper bound is Yang's \cite[Theorems~1.1 and~2.3]{Ya17}; the conjecture predicts $3$. Three planar sheets on $24$ vertices have together at most $3\cdot66=198$ edges, against $192$, so the slack is $6$, and Lemma~\ref{lem:link} allows $24$ bad pairs of a vertex and a sheet out of $72$. The argument of Sections~\ref{sec:prelim} to~\ref{sec:38}, however, rests on the fact that with two sheets the neighbourhood of a vertex in one sheet is the complement of its neighbourhood in the other, inside the other two parts; with three sheets this relation is lost, and the method does not extend directly. The same counting does not settle $K_9$ either: there the slack is $6$, and Lemma~\ref{lem:link} allows $24$ bad pairs out of $18$; for $K_9$ see \cite{BHK,Tu,Bi}. The first step of the short proof of Biniaz \cite{Bi} moves edges between the sheets until one of them is a triangulation, like Lemma~\ref{lem:reduce}; in $K_{5,5,5}$ this step is blocked exactly when, in the quadrilateral face, every diagonal not in $S$ joins two vertices of one part, which gives the kinds \Rone{} and \Rtwo.
+
+\appendix
+\section{Decompositions for the seven triples of Theorem~\ref{thm:class}}\label{app:dec}
+
+For each of the seven triples $(l,m,n)$ of Theorem~\ref{thm:class}, the parts are $A=\{a_1,\dots,a_l\}$, $B=\{b_1,\dots,b_m\}$ and $C=\{c_1,\dots,c_n\}$. The table lists the edges of a planar spanning subgraph $G_1$ of $K_{l,m,n}$: the row of $a_i$ gives the indices $j$ of its neighbours $b_j$ and $c_j$, and the row of $b_i$ the indices $j$ of its neighbours $c_j$; a dash means none. The second sheet $G_2$ is the complement of $G_1$ in $K_{l,m,n}$. Both $G_1$ and $G_2$ are planar; the supplementary material contains a rotation system for each sheet whose traced faces satisfy Euler's formula.
+
+\paragraph{$K_{1,4,12}$.} The sheet $G_1$ has 31 edges, its complement $G_2$ has 33.
+\begin{center}\small\begin{tabular}{@{}ll@{}}
+$a_{1}$ & $b$: 4\quad $c$: 3,4,6,10,11 \\
+$b_{1}$ & $c$: 2,3,5,7,8,9,10 \\
+$b_{2}$ & $c$: 2,5,8,9,12 \\
+$b_{3}$ & $c$: 1,3,4,6,7,8,9,10,11,12 \\
+$b_{4}$ & $c$: 1,4,6 \\
+\end{tabular}\end{center}
+
+\paragraph{$K_{2,3,12}$.} The sheet $G_1$ has 30 edges, its complement $G_2$ has 36.
+\begin{center}\small\begin{tabular}{@{}ll@{}}
+$a_{1}$ & $b$: --\quad $c$: 8,12 \\
+$a_{2}$ & $b$: --\quad $c$: 7,11 \\
+$b_{1}$ & $c$: 3,4,5,6,7,9,10,11 \\
+$b_{2}$ & $c$: 1,2,3,4,5,6,8,12 \\
+$b_{3}$ & $c$: 1,2,4,6,7,8,9,10,11,12 \\
+\end{tabular}\end{center}
+
+\paragraph{$K_{1,5,8}$.} The sheet $G_1$ has 24 edges, its complement $G_2$ has 29.
+\begin{center}\small\begin{tabular}{@{}ll@{}}
+$a_{1}$ & $b$: --\quad $c$: 4,6,8 \\
+$b_{1}$ & $c$: 3,4,5,6,7 \\
+$b_{2}$ & $c$: 1,2,5,6,8 \\
+$b_{3}$ & $c$: 1,3,4,5,8 \\
+$b_{4}$ & $c$: 3,4,7 \\
+$b_{5}$ & $c$: 1,2,8 \\
+\end{tabular}\end{center}
+
+\paragraph{$K_{2,4,8}$.} The sheet $G_1$ has 27 edges, its complement $G_2$ has 29.
+\begin{center}\small\begin{tabular}{@{}ll@{}}
+$a_{1}$ & $b$: 2,3\quad $c$: 1,2,3,6,8 \\
+$a_{2}$ & $b$: 4\quad $c$: 1,4,7 \\
+$b_{1}$ & $c$: 3,6 \\
+$b_{2}$ & $c$: 1,3,4,5,6,7 \\
+$b_{3}$ & $c$: 5,6,7,8 \\
+$b_{4}$ & $c$: 1,2,7,8 \\
+\end{tabular}\end{center}
+
+\paragraph{$K_{3,3,8}$.} The sheet $G_1$ has 27 edges, its complement $G_2$ has 30.
+\begin{center}\small\begin{tabular}{@{}ll@{}}
+$a_{1}$ & $b$: 1,2\quad $c$: 1,2,3,4,5,6 \\
+$a_{2}$ & $b$: 1\quad $c$: 1,2,3,7,8 \\
+$a_{3}$ & $b$: --\quad $c$: 4,5 \\
+$b_{1}$ & $c$: 1,2,4,5,6,7 \\
+$b_{2}$ & $c$: 1,3,8 \\
+$b_{3}$ & $c$: 2,4 \\
+\end{tabular}\end{center}
+
+\paragraph{$K_{2,6,6}$.} The sheet $G_1$ has 30 edges, its complement $G_2$ has 30.
+\begin{center}\small\begin{tabular}{@{}ll@{}}
+$a_{1}$ & $b$: 1,4,5\quad $c$: 3,4,5 \\
+$a_{2}$ & $b$: 1,4,5\quad $c$: 1,2,6 \\
+$b_{1}$ & $c$: 1,4,5,6 \\
+$b_{2}$ & $c$: 4,6 \\
+$b_{3}$ & $c$: 2,3 \\
+$b_{4}$ & $c$: 1,2,3,5 \\
+$b_{5}$ & $c$: 2,3,4,6 \\
+$b_{6}$ & $c$: 1,5 \\
+\end{tabular}\end{center}
+
+\paragraph{$K_{4,4,6}$.} The sheet $G_1$ has 30 edges, its complement $G_2$ has 34.
+\begin{center}\small\begin{tabular}{@{}ll@{}}
+$a_{1}$ & $b$: 1,2\quad $c$: 1,2,3,4 \\
+$a_{2}$ & $b$: 1,2\quad $c$: 1,2,3,5 \\
+$a_{3}$ & $b$: 1,2\quad $c$: 5,6 \\
+$a_{4}$ & $b$: --\quad $c$: 4,6 \\
+$b_{1}$ & $c$: 1,4,5,6 \\
+$b_{2}$ & $c$: 2,4,5,6 \\
+$b_{3}$ & $c$: 1,3 \\
+$b_{4}$ & $c$: 2,3 \\
+\end{tabular}\end{center}
+
+\section{\texorpdfstring{Decompositions of $K_{2,10,10}$ and $K_{2,14,14}$}{Decompositions of K(2,10,10) and K(2,14,14)}}\label{app:k2nn}
+
+The notation is that of Appendix~\ref{app:dec}: the parts are $A=\{a_1,a_2\}$, $B=\{b_1,\dots,b_n\}$ and $C=\{c_1,\dots,c_n\}$, and a table lists the edges of a sheet, the row of $a_i$ giving the indices $j$ of its neighbours $b_j$ and $c_j$, and the row of $b_i$ the indices $j$ of its neighbours $c_j$. The sheets partition the edges of the graph, and each of them is planar; the supplementary material contains a rotation system for each sheet whose traced faces satisfy Euler's formula.
+
+\noindent\begin{minipage}{\textwidth}
+\paragraph{$K_{2,10,10}$.} The sheets $G_1$ and $G_2$ have 46 and 47 edges; the third sheet $G_3$, with 47 edges, consists of the remaining edges of $K_{2,10,10}$.
+\begin{center}\small
+$G_1$:\enspace\begin{tabular}[t]{@{}ll@{}}
+$a_{1}$ & $b$: 5,6\quad $c$: 1,2 \\
+$a_{2}$ & $b$: 1,2,3,4\quad $c$: 3,4,5,6 \\
+$b_{1}$ & $c$: 2,3,4,5 \\
+$b_{2}$ & $c$: 1,3,4,6 \\
+$b_{3}$ & $c$: 4,6 \\
+$b_{4}$ & $c$: 3,5 \\
+$b_{5}$ & $c$: 1,2,4,7,9 \\
+$b_{6}$ & $c$: 1,2,3,8,10 \\
+$b_{7}$ & $c$: 4,9 \\
+$b_{8}$ & $c$: 3,10 \\
+$b_{9}$ & $c$: 1,4,7,9 \\
+$b_{10}$ & $c$: 2,3,8,10 \\
+\end{tabular}
+\qquad
+$G_2$:\enspace\begin{tabular}[t]{@{}ll@{}}
+$a_{1}$ & $b$: 2,3,8,9\quad $c$: 3,5,7,10 \\
+$a_{2}$ & $b$: 6,7,10\quad $c$: 1,7,9 \\
+$b_{1}$ & $c$: 1,6,7,10 \\
+$b_{2}$ & $c$: 7,10 \\
+$b_{3}$ & $c$: 2,3,8,10 \\
+$b_{4}$ & $c$: 2,6,8,10 \\
+$b_{5}$ & $c$: 5,6 \\
+$b_{6}$ & $c$: 4,7,9 \\
+$b_{7}$ & $c$: 1,7 \\
+$b_{8}$ & $c$: 1,4,5,6,7,9 \\
+$b_{9}$ & $c$: 3,5,6,8 \\
+$b_{10}$ & $c$: 1,9 \\
+\end{tabular}
+\end{center}
+\end{minipage}
+\paragraph{$K_{2,14,14}$.} Let $\sigma$ be the permutation of the vertices that exchanges $a_1$ and $a_2$ and maps $b_{2i-1}\mapsto c_{2i-1}\mapsto b_{2i}\mapsto c_{2i}\mapsto b_{2i-1}$ for $i=1,\dots,7$; it is an automorphism of $K_{2,14,14}$ of order $4$. The sheet $G_1$ below has 63 edges, and the four sheets are $G_k=\sigma^{k-1}(G_1)$ for $k=1,2,3,4$.
+\begin{center}\small
+\begin{tabular}[t]{@{}ll@{}}
+$a_{1}$ & $b$: 1,10,14\quad $c$: 1,8,9 \\
+$a_{2}$ & $b$: 4,6,12,14\quad $c$: 3,5,7,12 \\
+$b_{1}$ & $c$: 1,9 \\
+$b_{2}$ & $c$: 6,8,11 \\
+$b_{3}$ & $c$: 1,2,9,10,14 \\
+$b_{4}$ & $c$: 3,5,7 \\
+$b_{5}$ & $c$: 1,10,14 \\
+$b_{6}$ & $c$: 3,5 \\
+\end{tabular}
+\qquad
+\begin{tabular}[t]{@{}ll@{}}
+$b_{7}$ & $c$: 4,6 \\
+$b_{8}$ & $c$: 2,6,8 \\
+$b_{9}$ & $c$: 6,8,11,12,13 \\
+$b_{10}$ & $c$: 2,8,9 \\
+$b_{11}$ & $c$: 2,4,6,7 \\
+$b_{12}$ & $c$: 4,6,7,12 \\
+$b_{13}$ & $c$: 6,12,13 \\
+$b_{14}$ & $c$: 1,2,3,7,8,10,12 \\
+\end{tabular}
+\end{center}
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The programs, the lists of sheets, the certificates, the decompositions with their rotation systems and the Lean files are available as supplementary material.
+
+\begin{thebibliography}{99}
+\bibitem{AG} V.~B. Alekseev and V.~S. Gonchakov, The thickness of an arbitrary complete graph, \emph{Mat. Sb. (N.S.)} \textbf{101(143)} (1976), 212--230; English transl. \emph{Math. USSR-Sb.} \textbf{30} (1976), 187--202.
+\bibitem{BHK} J. Battle, F. Harary and Y. Kodama, Every planar graph with nine points has a nonplanar complement, \emph{Bull. Amer. Math. Soc.} \textbf{68} (1962), 569--571.
+\bibitem{BH} L.~W. Beineke and F. Harary, The thickness of the complete graph, \emph{Canad. J. Math.} \textbf{17} (1965), 850--859.
+\bibitem{BHM} L.~W. Beineke, F. Harary and J.~W. Moon, On the thickness of the complete bipartite graph, \emph{Proc. Cambridge Philos. Soc.} \textbf{60} (1964), 1--5.
+\bibitem{Bi} A. Biniaz, A short proof of the non-biplanarity of $K_9$, \emph{J. Graph Algorithms Appl.} \textbf{26} (2022), no.~1, 75--80. doi:10.7155/jgaa.00582, arXiv:2008.05186.
+\bibitem{DT} J. Davies and C. Thomassen, Locally Hamiltonian graphs and minimal size of maximal graphs on a surface, \emph{Electron. J. Combin.} \textbf{27} (2020), no.~2, P2.25. doi:10.37236/9286.
+\bibitem{GY} X. Guo and Y. Yang, The thickness of $K_{1,n,n}$ and $K_{2,n,n}$, \emph{Ars Math. Contemp.} \textbf{15} (2018), no.~2, 355--373. doi:10.26493/1855-3974.1223.b26.
+\bibitem{HC} S. Hu and Y. Chen, The thickness of some complete bipartite and tripartite graphs, \emph{Acta Math. Appl. Sin. Engl. Ser.} \textbf{40} (2024), no.~4, 1001--1014. doi:10.1007/s10255-024-1128-1.
+\bibitem{Lean} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in: \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science (LNAI) 12699, Springer, 2021, 625--635. doi:10.1007/978-3-030-79876-5\_37.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381. doi:10.1145/3372885.3373824.
+\bibitem{OEIS} OEIS Foundation Inc., The On-Line Encyclopedia of Integer Sequences, sequences A003094 and A007083, \url{https://oeis.org}.
+\bibitem{Po} T. Poranen, A simulated annealing algorithm for determining the thickness of a graph, \emph{Inform. Sci.} \textbf{172} (2005), 155--172.
+\bibitem{Sk} Z. Skupie\'n, Locally Hamiltonian and planar graphs, \emph{Fund. Math.} \textbf{58} (1966), 193--200.
+\bibitem{Tu} W.~T. Tutte, The non-biplanar character of the complete $9$-graph, \emph{Canad. Math. Bull.} \textbf{6} (1963), 319--330.
+\bibitem{Va} J.~M. Vasak, \emph{The thickness of the complete graph}, PhD thesis, University of Illinois at Urbana-Champaign, 1976.
+\bibitem{Ya14} Y. Yang, A note on the thickness of $K_{l,m,n}$, \emph{Ars Combin.} \textbf{117} (2014), 349--351.
+\bibitem{Ya17} Y. Yang, Remarks on the thickness of $K_{n,n,n}$, \emph{Ars Math. Contemp.} \textbf{12} (2017), no.~1, 135--144. doi:10.26493/1855-3974.823.068.
+\end{thebibliography}
+
+\end{document}
