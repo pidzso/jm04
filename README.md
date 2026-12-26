@@ -1,6 +1,6 @@
 # Supplementary material for "Biplanar complete tripartite graphs"
 
-This package contains the paper "Biplanar complete tripartite graphs" (`jm04.tex`, `jm04.pdf`) and the programs and data behind every computed statement of it: the finite check in the proof of Theorem 1.1 and the arithmetic of Corollary 1.4 and Theorem 1.5 (Section 3), the computer-assisted proof of Theorem 1.2 (K3,5,5 is not the union of two planar graphs, Section 4), the decompositions of Appendices A and B with their rotation systems (Theorems 1.1 and 1.5), and the computer enumerations that confirm Theorem 1.3 (K5,5,5 is not the union of two planar graphs) together with the tests of the lemmas of Sections 6 to 8 and a Lean 4 formalization of their certificates (Section 9). Statement numbers refer to the paper.
+This package contains the paper "Biplanar complete tripartite graphs" (`jm04.tex`, `jm04.pdf`) and the programs and data behind every computed statement of it: the finite check in the proof of Theorem 1.1 and the arithmetic of Corollary 1.4 and Theorem 1.5 (Sections 3 and 5), the computer-assisted proof of Theorem 1.2 (K3,5,5 is not the union of two planar graphs, Section 4), the decompositions of Appendices A and B with their rotation systems (Theorems 1.1 and 1.5), and the computer enumerations that confirm Theorem 1.3 (K5,5,5 is not the union of two planar graphs) together with the tests of the lemmas of Sections 6 to 8 and a Lean 4 formalization of their certificates (Section 9). Statement numbers refer to the paper.
 
 ## Layout
 
